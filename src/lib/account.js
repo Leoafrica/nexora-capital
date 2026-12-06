@@ -44,7 +44,8 @@ export function calculateInvestedValue(positions) {
 
 export function calculatePortfolioValue(positions) {
   return (positions || []).reduce((total, position) => {
-    const quote = Number(position.market_instruments?.market_quotes?.[0]?.price || 0)
+    const quoteRecord = position.market_instruments?.market_quotes
+    const quote = Number((Array.isArray(quoteRecord) ? quoteRecord[0]?.price : quoteRecord?.price) || 0)
     const unitValue = quote > 0 ? quote : Number(position.average_cost || 0)
     return total + Number(position.quantity || 0) * unitValue
   }, 0)
