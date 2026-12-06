@@ -58,3 +58,27 @@ export function formatMoney(amount, currency = 'USD') {
     return Number(amount || 0).toFixed(2) + ' ' + currency
   }
 }
+
+
+export async function loadStaffWorkspace(roles = []) {
+  const canSeeFinance = roles.some(role => ['admin', 'manager', 'cashier'].includes(role))
+  const canSeeSupport = roles.some(role => ['admin', 'manager', 'password_support'].includes(role))
+  const requests = [
+    supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
+    supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100),
+  ]
+  if (canSeeFinance) {
+    requests.push(supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100))
+    requests.push(supabase.from('ledger_transactions').select('id,user_id,transaction_type,amount,currency,status,created_at').order('created_at', { ascending: false }).limit(100))
+  }
+  if (canSeeSupport) {
+    requests.push(supabase.from('support_tickets').select('id,user_id,subject,message,status,created_at').order('created_at', { ascending: false }).limit(100))
+  }
+  const results = await Promise.all(requests)
+  for (const result of results) if (result.error) throw result.error
+  let index = 2
+  const withdrawals = canSeeFinance ? results[index++].data || [] : []
+  const transactions = canSeeFinance ? results[index++].data || [] : []
+  const tickets = canSeeSupport ? results[index++].data || [] : []
+  return { customers: results[0].data || [], accounts: results[1].data || [], withdrawals, transactions, tickets }
+}
