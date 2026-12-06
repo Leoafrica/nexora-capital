@@ -182,3 +182,14 @@ export async function sendPasswordResetLink(email) {
   })
   if (error) throw error
 }
+
+export async function submitWithdrawalRequest({ amount, currency, method, destination }) {
+  const { data, error } = await supabase.rpc('submit_withdrawal_request', {
+    p_amount: amount,
+    p_currency: currency,
+    p_method: method,
+    p_details: { destination },
+  })
+  if (error) throw error
+  return data
+}
