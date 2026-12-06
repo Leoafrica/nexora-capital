@@ -90,6 +90,7 @@ export async function loadStaffWorkspace(roles = []) {
     canSeeFinance
       ? supabase.from('investment_orders').select('id,user_id,product_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name)').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
+    canSeeSupport ? supabase.rpc('staff_list_customer_contacts') : Promise.resolve({ data: [], error: null }),
   ])
   for (const result of results) if (result.error) throw result.error
   return {
@@ -101,6 +102,7 @@ export async function loadStaffWorkspace(roles = []) {
     staffUsers: results[5].data || [],
     products: results[6].data || [],
     orders: results[7].data || [],
+    contacts: results[8].data || [],
   }
 }
 
@@ -171,5 +173,12 @@ export async function reviewInvestmentOrder(orderId, status, note) {
 
 export async function markNotificationRead(notificationId) {
   const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', notificationId)
+  if (error) throw error
+}
+
+export async function sendPasswordResetLink(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + import.meta.env.BASE_URL,
+  })
   if (error) throw error
 }
