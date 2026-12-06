@@ -239,7 +239,7 @@ function App() {
           email: authEmail.trim(),
           password: authPassword,
           options: {
-            data: { full_name: authName.trim(), phone: `${signupCountries.find(country => country.code === authCountry)?.dial || '+234'}${authPhone.replace(/\D/g, '').replace(/^0+/, '')}`, country_code: authCountry },
+            data: { full_name: authName.trim(), phone: `${signupCountries.find(country => country.code === authCountry)?.dial || ''}${authPhone.replace(/\D/g, '').replace(/^0+/, '')}`, country_code: authCountry },
             emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
           },
         })
