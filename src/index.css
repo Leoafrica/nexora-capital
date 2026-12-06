@@ -1456,3 +1456,88 @@ button {
   .auth-card h1 { font-size: 29px; }
   .auth-brand { margin-bottom: 30px; }
 }
+
+
+/* NEXORA AUTHENTICATOR MFA */
+.mfa-status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #f4efe3;
+  color: #8b6b32;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+.mfa-setup-panel {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  background: #fbfbfa;
+}
+.mfa-setup-panel h4 {
+  margin: 0 0 8px;
+  color: #17243a;
+  font-size: 14px;
+}
+.mfa-setup-panel > p {
+  color: #7d8590;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mfa-qr {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  height: auto;
+  margin: 18px auto;
+  padding: 10px;
+  background: white;
+  border: 1px solid #e1e5ec;
+  border-radius: 8px;
+}
+.mfa-setup-panel details {
+  margin: 14px 0 20px;
+  color: #526075;
+  font-size: 12px;
+}
+.mfa-secret {
+  display: block;
+  margin-top: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  background: #f1f3f6;
+  border-radius: 7px;
+  color: #17243a;
+  font-size: 12px;
+  user-select: all;
+}
+.mfa-verify-form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+.mfa-verify-form label {
+  display: grid;
+  gap: 8px;
+  color: #35445a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mfa-verify-form input {
+  min-height: 46px;
+  border: 1px solid #dfe2e7;
+  border-radius: 6px;
+  padding: 0 12px;
+  background: white;
+  color: #17243a;
+  font: 14px 'DM Sans', sans-serif;
+  letter-spacing: 3px;
+}
+.mfa-verify-form input:focus {
+  outline: none;
+  border-color: #b18d4e;
+  box-shadow: 0 0 0 3px rgba(177, 141, 78, .12);
+}
