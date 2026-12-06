@@ -5,7 +5,24 @@ import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
 import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
-const signupCountries = [\n  { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },\n]\n\nfunction App() {
+const signupCountries = [
+  { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },
+]
+
+const detectSignupCountry = () => {
+  const localeRegion = navigator.language?.match(/-([A-Z]{2})$/i)?.[1]?.toUpperCase()
+  if (signupCountries.some(country => country.code === localeRegion)) return localeRegion
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+  const timezoneCountry = {
+    'Africa/Lagos': 'NG', 'Africa/Accra': 'GH', 'Africa/Nairobi': 'KE', 'Africa/Johannesburg': 'ZA',
+    'Europe/London': 'GB', 'Europe/Berlin': 'DE', 'Europe/Paris': 'FR', 'Asia/Kolkata': 'IN',
+    'Asia/Dubai': 'AE', 'Asia/Shanghai': 'CN', 'Europe/Istanbul': 'TR', 'America/Toronto': 'CA',
+    'America/Vancouver': 'CA', 'Australia/Sydney': 'AU', 'America/New_York': 'US',
+    'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US',
+    'America/Sao_Paulo': 'BR',
+  }
+  return timezoneCountry[timezone] || 'NG'
+}function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
@@ -13,7 +30,7 @@ const signupCountries = [\n  { code: 'NG', name: 'Nigeria', dial: '+234' }, { co
   const [authMode, setAuthMode] = useState('login')
   const [authName, setAuthName] = useState('')
   const [authPhone, setAuthPhone] = useState('')
-  const [authCountry, setAuthCountry] = useState('NG')
+  const [authCountry, setAuthCountry] = useState(detectSignupCountry)
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authMessage, setAuthMessage] = useState('')
@@ -220,7 +237,7 @@ const signupCountries = [\n  { code: 'NG', name: 'Nigeria', dial: '+234' }, { co
           email: authEmail.trim(),
           password: authPassword,
           options: {
-            data: { full_name: authName.trim(), phone: `${signupCountries.find(country => country.code === authCountry)?.dial || '+234'}${authPhone.replace(/\\D/g, '').replace(/^0+/, '')}`, country_code: authCountry },
+            data: { full_name: authName.trim(), phone: `${signupCountries.find(country => country.code === authCountry)?.dial || '+234'}${authPhone.replace(/\D/g, '').replace(/^0+/, '')}`, country_code: authCountry },
             emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
           },
         })
