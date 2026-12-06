@@ -701,7 +701,7 @@ function App() {
                               await removeFromWatchlist(row.id)
                             } else await addToWatchlist(session.user.id,instrument.id)
                             setWorkspace(await loadCustomerWorkspace(session.user.id))
-                          } catch (error) { setOrderMessage(error.message || 'Watchlist could not be updated.') }
+                          } catch (error) { setWorkspaceError(error.message || 'Watchlist could not be updated.') }
                         }}>{saved ? 'Remove from watchlist' : 'Add to watchlist'}</button>
                       </article>
                     })}
