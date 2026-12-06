@@ -41,7 +41,6 @@ function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
       if (event === 'PASSWORD_RECOVERY') { setAuthMode('update'); setAuthMessage('Choose a new password for your account.'); setPage('auth') }
-      else if (event === 'SIGNED_IN' && nextSession) continueAfterLogin(nextSession)
       else if (event === 'SIGNED_OUT') { setPage('home'); setMfaCode(''); setMfaChallengeId('') }
     })
     return () => { mounted = false; subscription.unsubscribe() }
@@ -219,6 +218,12 @@ function App() {
 
   const displayName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Nexora Member'
   const initials = displayName.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()
+
+  useEffect(() => {
+    if (active === 'Settings' && session) {
+      loadMfaFactors().catch(error => setMfaError(error.message || 'Could not load authenticator status.'))
+    }
+  }, [active, session])
 
   const goHome = () => {
     setPage('home')
