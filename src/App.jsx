@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -37,6 +37,8 @@ function App() {
   const [staffWorkspace, setStaffWorkspace] = useState({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [] })
   const [staffLoading, setStaffLoading] = useState(false)
   const [staffError, setStaffError] = useState('')
+  const [staffActionBusy, setStaffActionBusy] = useState(false)
+  const [staffActionMessage, setStaffActionMessage] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -252,7 +254,7 @@ function App() {
   useEffect(() => {
     const staffRoles = workspace.roles.filter(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role))
     if (!session?.user?.id || !staffRoles.length) {
-      setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [] })
+      setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [], staffUsers: [] })
       return
     }
     let activeRequest = true
@@ -264,6 +266,26 @@ function App() {
       .finally(() => { if (activeRequest) setStaffLoading(false) })
     return () => { activeRequest = false }
   }, [session?.user?.id, workspace.roles.join('|')])
+
+  const refreshStaffWorkspace = async () => {
+    const data = await loadStaffWorkspace(workspace.roles)
+    setStaffWorkspace(data)
+  }
+
+  const runStaffAction = async (action, message) => {
+    setStaffActionBusy(true)
+    setStaffActionMessage('')
+    setStaffError('')
+    try {
+      await action()
+      await refreshStaffWorkspace()
+      setStaffActionMessage(message)
+    } catch (error) {
+      setStaffActionMessage(error.message || 'The staff action could not be completed.')
+    } finally {
+      setStaffActionBusy(false)
+    }
+  }
 
   const goHome = () => {
     setPage('home')
@@ -842,14 +864,111 @@ function App() {
             <section className="dash-panel inner-page staff-workspace">
               <span>RESTRICTED STAFF AREA</span>
               <h3>Staff workspace</h3>
-              <p>Access is based on the permissions assigned to your account.</p>
+              <p>Secure operations for the permissions assigned to your account.</p>
               {staffLoading && <div className="auth-message" role="status">Loading authorized staff records...</div>}
               {staffError && <div className="auth-message" role="alert">{staffError}</div>}
+              {staffActionMessage && <div className="auth-message" role="status">{staffActionMessage}</div>}
               <div className="dash-stats">
                 <article className="dash-stat"><span>CUSTOMER PROFILES</span><h2>{staffWorkspace.customers.length}</h2><small>Latest 100 profiles</small></article>
                 <article className="dash-stat"><span>ACCOUNT RECORDS</span><h2>{staffWorkspace.accounts.length}</h2><small>Latest 100 accounts</small></article>
                 {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
               </div>
+
+              {workspace.roles.includes('admin') && <>
+                <div className="settings-group staff-admin-tools">
+                  <div className="settings-group-heading"><span>ADMINISTRATION</span><h3>Staff role management</h3></div>
+                  <p>Grant or remove staff permissions. Only administrators can change roles.</p>
+                  <form className="staff-action-form" onSubmit={event => {
+                    event.preventDefault()
+                    const values = new FormData(event.currentTarget)
+                    runStaffAction(() => setStaffRole(String(values.get('user_id')), String(values.get('role')), values.get('action') === 'grant'), 'Staff permissions updated.')
+                    event.currentTarget.reset()
+                  }}>
+                    <label>Account
+                      <select name="user_id" required defaultValue=""><option value="" disabled>Select a user</option>{staffWorkspace.staffUsers.map(user => <option key={user.user_id} value={user.user_id}>{user.email || user.full_name || user.user_id}</option>)}</select>
+                    </label>
+                    <label>Role
+                      <select name="role" defaultValue="manager"><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="password_support">Password support</option><option value="admin">Administrator</option></select>
+                    </label>
+                    <label>Action
+                      <select name="action" defaultValue="grant"><option value="grant">Grant role</option><option value="revoke">Remove role</option></select>
+                    </label>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy || !staffWorkspace.staffUsers.length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
+                  </form>
+                  <div className="staff-record-list">
+                    {staffWorkspace.staffUsers.filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
+                      <strong>{user.email || user.full_name || 'Nexora user'}</strong>
+                      <p>{user.roles.join(' · ')}</p>
+                    </article>)}
+                  </div>
+                </div>
+
+                <div className="settings-group staff-admin-tools">
+                  <div className="settings-group-heading"><span>COMMUNICATIONS</span><h3>Publish an announcement</h3></div>
+                  <p>Publishing sends an in-app notification to every registered account.</p>
+                  <form className="staff-action-form" onSubmit={event => {
+                    event.preventDefault()
+                    const form = event.currentTarget
+                    const values = new FormData(form)
+                    runStaffAction(() => publishAnnouncement(String(values.get('title')), String(values.get('body'))), 'Announcement published and notifications created.')
+                    form.reset()
+                  }}>
+                    <label>Announcement title<input name="title" maxLength="160" required placeholder="Platform update" /></label>
+                    <label>Message<textarea name="body" rows="4" maxLength="4000" required placeholder="Write the update for customers..." /></label>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Publishing...' : 'Publish announcement'}</button>
+                  </form>
+                </div>
+              </>}
+
+              {workspace.roles.some(role => ['admin','manager'].includes(role)) && <div className="settings-group staff-admin-tools">
+                <div className="settings-group-heading"><span>ACCOUNT OPERATIONS</span><h3>Customer account status</h3></div>
+                <form className="staff-action-form" onSubmit={event => {
+                  event.preventDefault()
+                  const values = new FormData(event.currentTarget)
+                  runStaffAction(() => setCustomerAccountStatus(String(values.get('user_id')), String(values.get('status'))), 'Customer account status updated.')
+                  event.currentTarget.reset()
+                }}>
+                  <label>Customer<select name="user_id" required defaultValue=""><option value="" disabled>Select a customer</option>{staffWorkspace.accounts.map(account => <option key={account.user_id} value={account.user_id}>{account.account_reference || account.user_id.slice(0,8)} · {account.account_status}</option>)}</select></label>
+                  <label>New status<select name="status" defaultValue="active"><option value="pending">Pending</option><option value="active">Active</option><option value="restricted">Restricted</option><option value="closed">Closed</option></select></label>
+                  <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Saving...' : 'Update account status'}</button>
+                </form>
+              </div>}
+
+              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
+                <div className="settings-group-heading"><span>FINANCE OPERATIONS</span><h3>Withdrawal review queue</h3></div>
+                {staffWorkspace.withdrawals.map(item => <article className="staff-record" key={item.id}>
+                  <div><strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong><p>Customer {item.user_id.slice(0,8)} · {item.payout_method}</p><small>{new Date(item.created_at).toLocaleString()}</small></div>
+                  <form onSubmit={event => {
+                    event.preventDefault()
+                    const values = new FormData(event.currentTarget)
+                    runStaffAction(() => reviewWithdrawal(item.id, String(values.get('status')), String(values.get('note'))), 'Withdrawal review saved. The customer has been notified.')
+                  }}>
+                    <select name="status" defaultValue={item.status === 'submitted' ? 'under_review' : item.status}><option value="under_review">Under review</option><option value="approved">Approve request</option><option value="rejected">Reject request</option><option value="processing">Processing</option></select>
+                    <input name="note" placeholder="Optional staff note" maxLength="1000" />
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>Save review</button>
+                  </form>
+                </article>)}
+                {!staffWorkspace.withdrawals.length && <p className="settings-privacy-note">No withdrawal requests recorded.</p>}
+                <p className="stock-demo-note">Staff can review requests but cannot mark them paid. Final payout confirmation must come from a verified payment provider.</p>
+              </div>}
+
+              {workspace.roles.some(role => ['admin','manager','password_support'].includes(role)) && <div className="settings-group staff-admin-tools">
+                <div className="settings-group-heading"><span>CUSTOMER CARE</span><h3>Support ticket queue</h3></div>
+                {staffWorkspace.tickets.map(ticket => <article className="staff-record" key={ticket.id}>
+                  <div><strong>{ticket.subject} · {ticket.status.replaceAll('_',' ').toUpperCase()}</strong><p>{ticket.message}</p><small>Customer {ticket.user_id.slice(0,8)} · {new Date(ticket.created_at).toLocaleString()}</small></div>
+                  <form onSubmit={event => {
+                    event.preventDefault()
+                    const values = new FormData(event.currentTarget)
+                    runStaffAction(() => updateSupportTicket(ticket.id, String(values.get('status')), String(values.get('note'))), 'Support ticket updated and customer notified.')
+                  }}>
+                    <select name="status" defaultValue={ticket.status}><option value="open">Open</option><option value="in_progress">In progress</option><option value="waiting_customer">Waiting for customer</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select>
+                    <input name="note" placeholder="Internal note (not sent)" maxLength="1000" />
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>Update ticket</button>
+                  </form>
+                </article>)}
+                {!staffWorkspace.tickets.length && <p className="settings-privacy-note">No support tickets recorded.</p>}
+              </div>}
+
               <div className="settings-group">
                 <div className="settings-group-heading"><span>CUSTOMER DIRECTORY</span><h3>Recent customer accounts</h3></div>
                 {staffWorkspace.customers.map(customer => {
@@ -862,25 +981,7 @@ function App() {
                 })}
                 {!staffWorkspace.customers.length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
               </div>
-              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group">
-                <div className="settings-group-heading"><span>FINANCE OPERATIONS</span><h3>Recent withdrawal requests</h3></div>
-                {staffWorkspace.withdrawals.map(item => <article className="support-contact-item" key={item.id}>
-                  <strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong>
-                  <p>{item.payout_method} · Customer {item.user_id.slice(0,8)}</p>
-                  <small>{new Date(item.created_at).toLocaleString()}</small>
-                </article>)}
-                {!staffWorkspace.withdrawals.length && <p className="settings-privacy-note">No withdrawal requests recorded.</p>}
-              </div>}
-              {workspace.roles.some(role => ['admin','manager','password_support'].includes(role)) && <div className="settings-group">
-                <div className="settings-group-heading"><span>CUSTOMER CARE</span><h3>Recent support tickets</h3></div>
-                {staffWorkspace.tickets.map(ticket => <article className="support-contact-item" key={ticket.id}>
-                  <strong>{ticket.subject} · {ticket.status.replaceAll('_',' ').toUpperCase()}</strong>
-                  <p>{ticket.message}</p>
-                  <small>Customer {ticket.user_id.slice(0,8)} · {new Date(ticket.created_at).toLocaleString()}</small>
-                </article>)}
-                {!staffWorkspace.tickets.length && <p className="settings-privacy-note">No support tickets recorded.</p>}
-              </div>}
-              <p className="stock-demo-note">This workspace currently provides read-only oversight. Role changes, balance adjustments and payout approvals require separately secured server-side workflows and are not enabled here.</p>
+              <p className="stock-demo-note">Administrative changes are recorded in the audit log. Password support staff can direct customers to secure password reset; staff never see customer passwords.</p>
             </section>
           )}
 
