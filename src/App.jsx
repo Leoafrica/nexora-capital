@@ -250,7 +250,7 @@ function App() {
           </form>
           <div className="auth-switch">{authMode === 'signup' ? <>Already registered? <button onClick={() => openAuth('login')}>Log in</button></> : authMode === 'reset' ? <>Remembered your password? <button onClick={() => openAuth('login')}>Back to login</button></> : authMode === 'update' ? <>Password reset? <button onClick={goDashboard}>Return to account</button></> : <>New to Nexora? <button onClick={() => openAuth('signup')}>Create an account</button></>}</div>
           <button className="auth-back" onClick={goHome}>← Back to website</button>
-          <p className="auth-disclaimer">The dashboard currently contains illustrative market and account information only. No deposits, withdrawals or investments are connected.</p>
+          <p className="auth-disclaimer">Nexora is currently being configured. Deposits, withdrawals and investment services are not connected yet.</p>
         </div>
       </div>
     )
@@ -349,12 +349,12 @@ function App() {
                 <article className="dash-stat">
                   <span>PORTFOLIO VALUE</span>
                   <h2>$0.00</h2>
-                  <small>Demo data · No real funds</small>
+                  <small>Setup in progress</small>
                 </article>
                 <article className="dash-stat">
                   <span>AVAILABLE BALANCE</span>
                   <h2>$0.00</h2>
-                  <small>Demo account</small>
+                  <small>Account setup in progress</small>
                 </article>
                 <article className="dash-stat">
                   <span>TOTAL INVESTED</span>
@@ -370,7 +370,7 @@ function App() {
                       <span>INVESTMENT OVERVIEW</span>
                       <h3>Portfolio performance</h3>
                     </div>
-                    <span className="period-tag">DEMO</span>
+                    <span className="period-tag">SETUP IN PROGRESS</span>
                   </div>
                   <div className="empty-chart">
                     <div className="chart-line">◇</div>
@@ -419,25 +419,25 @@ function App() {
                 <article className="portfolio-summary-card">
                   <span>PORTFOLIO VALUE</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo balance</small>
+                  <small>USD · Balance setup pending</small>
                 </article>
                 <article className="portfolio-summary-card">
                   <span>TOTAL INVESTED</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo amount</small>
+                  <small>USD · Amount setup pending</small>
                 </article>
                 <article className="portfolio-summary-card">
                   <span>PROFIT / LOSS</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo performance</small>
+                  <small>USD · Performance setup pending</small>
                 </article>
               </div>
 
               <div className="empty-activity">
-                No investments in this demo account. Your holdings and performance will appear here when the investment service is configured.
+                Your investment account is being configured. Your holdings and performance will appear here once the investment service is connected.
               </div>
               <p className="stock-demo-note">
-                All figures are illustrative. No real funds, investments or trading are connected.
+                Account figures are not live yet. Investment and trading services are still being configured.
               </p>
             </section>
           )}
@@ -453,7 +453,7 @@ function App() {
                     <span>GLOBAL EXCHANGES</span>
                     <h3>World market overview</h3>
                   </div>
-                  <span className="market-status">DEMO DATA</span>
+                  <span className="market-status">SETUP IN PROGRESS DATA</span>
                 </div>
 
                 <div className="global-market-grid">
@@ -521,7 +521,7 @@ function App() {
                         <span>COMPANY DIRECTORY</span>
                         <h3>Explore companies</h3>
                       </div>
-                      <span className="market-status">SAMPLE LISTINGS</span>
+                      <span className="market-status">COMPANY DIRECTORY</span>
                     </div>
 
                     <div className="stock-list">
@@ -542,13 +542,13 @@ function App() {
                     </div>
 
                     <p className="stock-demo-note">
-                      Illustrative company directory only. Prices, availability and trading are not connected.
+                      Company listings are being configured. Prices, availability and trading are not connected yet.
                     </p>
                   </div>
                 </section>
 
                 <div className="empty-activity">
-                  Market prices and trading are not connected yet. This overview is for demonstration only.
+                  Market prices and trading are not connected yet. These features are being configured.
                 </div>
               </div>
             </section>
@@ -564,17 +564,17 @@ function App() {
                 <article className="transaction-summary-card">
                   <span>TOTAL DEPOSITS</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo amount</small>
+                  <small>USD · Amount setup pending</small>
                 </article>
                 <article className="transaction-summary-card">
                   <span>TOTAL WITHDRAWALS</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo amount</small>
+                  <small>USD · Amount setup pending</small>
                 </article>
                 <article className="transaction-summary-card">
                   <span>INVESTMENT ACTIVITY</span>
                   <h2>$0.00</h2>
-                  <small>USD · Demo amount</small>
+                  <small>USD · Amount setup pending</small>
                 </article>
               </div>
 
@@ -584,7 +584,7 @@ function App() {
                     <span>ACCOUNT RECORDS</span>
                     <h3>Recent activity</h3>
                   </div>
-                  <span className="market-status">DEMO ACCOUNT</span>
+                  <span className="market-status">SETUP IN PROGRESS ACCOUNT</span>
                 </div>
 
                 <div className="empty-activity">
@@ -593,7 +593,7 @@ function App() {
               </div>
 
               <p className="stock-demo-note">
-                All amounts are illustrative USD values. No real deposits, withdrawals or investments are connected.
+                Account amounts are not live yet. Deposits, withdrawals and investments are still being configured.
               </p>
             </section>
           )}
@@ -782,11 +782,11 @@ function App() {
                   </details>
                   <details className="support-faq">
                     <summary>How can I view my portfolio?</summary>
-                    <p>Open My Portfolio from your dashboard to view the illustrative portfolio summary.</p>
+                    <p>Open My Portfolio from your dashboard to view your portfolio summary.</p>
                   </details>
                   <details className="support-faq">
                     <summary>Are the displayed balances real?</summary>
-                    <p>No. This website currently uses demonstration data. It does not hold funds or execute investments.</p>
+                    <p>Not yet. Account services are still being configured. The website does not currently hold funds or execute investments.</p>
                   </details>
                   <details className="support-faq">
                     <summary>How can I update my account details?</summary>
@@ -821,7 +821,7 @@ function App() {
                 </div>
                 <form onSubmit={(event) => {
                   event.preventDefault()
-                  alert('This is a demo form. Support messaging is not connected yet.')
+                  alert('Support messaging is not connected yet.')
                 }}>
                   <div className="support-form-grid">
                     <label>
@@ -843,7 +843,7 @@ function App() {
                   </label>
                   <button type="submit" className="support-submit-button">Submit enquiry</button>
                 </form>
-                <p className="stock-demo-note">Demo only: this form does not send or store messages.</p>
+                <p className="stock-demo-note">Support messaging is being configured. This form does not send or store messages yet.</p>
               </div>
             </section>
           )}
