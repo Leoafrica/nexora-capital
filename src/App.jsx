@@ -278,8 +278,10 @@ function App() {
   }, [session?.user?.id, workspace.roles.join('|')])
 
   const refreshStaffWorkspace = async () => {
-    const data = await loadStaffWorkspace(workspace.roles)
-    setStaffWorkspace(data)
+    const refreshed = await loadCustomerWorkspace(session.user.id)
+    setWorkspace(refreshed)
+    if (refreshed.roles.length) setStaffWorkspace(await loadStaffWorkspace(refreshed.roles))
+    else setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [], staffUsers: [], products: [], orders: [], contacts: [], marketInstruments: [] })
   }
 
   const runStaffAction = async (action, message) => {
