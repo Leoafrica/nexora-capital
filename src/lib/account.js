@@ -11,8 +11,10 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('notifications').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
     supabase.from('announcements').select('*').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
     supabase.from('user_roles').select('role').eq('user_id', userId),
+    supabase.from('investment_products').select('*').eq('is_published', true).order('created_at', { ascending: false }),
+    supabase.from('investment_orders').select('*, investment_products(name)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
   ])
-  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles] = requests
+  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders] = requests
   for (const result of requests) if (result.error) throw result.error
   return {
     profile: profile.data,
@@ -24,6 +26,8 @@ export async function loadCustomerWorkspace(userId) {
     notifications: notifications.data || [],
     announcements: announcements.data || [],
     roles: (roles.data || []).map(item => item.role),
+    products: products.data || [],
+    orders: orders.data || [],
   }
 }
 
@@ -64,28 +68,35 @@ export async function loadStaffWorkspace(roles = []) {
   const canSeeFinance = roles.some(role => ['admin', 'manager', 'cashier'].includes(role))
   const canSeeSupport = roles.some(role => ['admin', 'manager', 'password_support'].includes(role))
   const isAdmin = roles.includes('admin')
-  const requests = [
+  const results = await Promise.all([
     supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
     canSeeFinance
       ? supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
-  ]
-  if (canSeeFinance) {
-    requests.push(supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100))
-    requests.push(supabase.from('ledger_transactions').select('id,user_id,transaction_type,amount,currency,status,created_at').order('created_at', { ascending: false }).limit(100))
-  }
-  if (isAdmin) requests.push(supabase.rpc('admin_list_users'))
-  if (canSeeSupport) {
-    requests.push(supabase.from('support_tickets').select('id,user_id,subject,message,status,created_at').order('created_at', { ascending: false }).limit(100))
-  }
-  const results = await Promise.all(requests)
+    canSeeFinance
+      ? supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    canSeeFinance
+      ? supabase.from('ledger_transactions').select('id,user_id,transaction_type,amount,currency,status,created_at').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    canSeeSupport
+      ? supabase.from('support_tickets').select('id,user_id,subject,message,status,created_at').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    isAdmin ? supabase.rpc('admin_list_users') : Promise.resolve({ data: [], error: null }),
+    canSeeFinance
+      ? supabase.from('investment_orders').select('id,user_id,product_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name)').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+  ])
   for (const result of results) if (result.error) throw result.error
-  let index = 2
-  const withdrawals = canSeeFinance ? results[index++].data || [] : []
-  const transactions = canSeeFinance ? results[index++].data || [] : []
-  const staffUsers = isAdmin ? results[index++].data || [] : []
-  const tickets = canSeeSupport ? results[index++].data || [] : []
-  return { customers: results[0].data || [], accounts: results[1].data || [], withdrawals, transactions, tickets, staffUsers }
+  return {
+    customers: results[0].data || [],
+    accounts: results[1].data || [],
+    withdrawals: results[2].data || [],
+    transactions: results[3].data || [],
+    tickets: results[4].data || [],
+    staffUsers: results[5].data || [],
+    orders: results[6].data || [],
+  }
 }
 
 export async function setStaffRole(userId, role, enabled) {
@@ -114,3 +125,41 @@ export async function publishAnnouncement(title, body) {
   return data
 }
 
+
+export async function submitInvestmentOrder({ userId, productId, amount, currency, note }) {
+  const { error } = await supabase.from('investment_orders').insert({
+    user_id: userId,
+    product_id: productId,
+    order_type: 'subscribe',
+    amount,
+    currency,
+    customer_note: note || null,
+    status: 'submitted',
+  })
+  if (error) throw error
+}
+
+export async function saveInvestmentProduct(product) {
+  const { data, error } = await supabase.rpc('admin_save_investment_product', {
+    p_id: product.id || null,
+    p_name: product.name,
+    p_category: product.category,
+    p_description: product.description || '',
+    p_currency: product.currency,
+    p_minimum_amount: product.minimum_amount,
+    p_risk_level: product.risk_level || null,
+    p_term_label: product.term_label || null,
+    p_published: Boolean(product.is_published),
+  })
+  if (error) throw error
+  return data
+}
+
+export async function reviewInvestmentOrder(orderId, status, note) {
+  const { error } = await supabase.rpc('staff_review_investment_order', {
+    p_order_id: orderId,
+    p_status: status,
+    p_note: note || null,
+  })
+  if (error) throw error
+}
