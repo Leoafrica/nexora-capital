@@ -444,25 +444,6 @@ function App() {
 
           {active === 'Overview' && (
             <>
-              <section className="welcome-banner">
-                <div>
-                  <span>WELCOME BACK</span>
-                  <h1>Your financial journey starts here.</h1>
-                  <p>Explore your portfolio and follow the markets from one place.</p>
-                </div>
-                <div className="welcome-symbol">N</div>
-              </section>
-
-              <section className="mobile-service-grid" aria-label="Quick banking services">
-                <button onClick={() => setActive('My Portfolio')}><span className="mobile-service-icon">◈</span><strong>Portfolio</strong></button>
-                <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
-                <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
-                <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
-                <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>Activity</strong></button>
-                <button onClick={() => setActive('Support')}><span className="mobile-service-icon">♧</span><strong>Support</strong></button>
-                <button onClick={() => setActive('Notifications')}><span className="mobile-service-icon">♧</span><strong>Alerts</strong></button>
-                <button onClick={() => setActive('My Account')}><span className="mobile-service-icon">◎</span><strong>My Account</strong></button>
-              </section>
               <section className="dash-stats">
                 <article className="dash-stat">
                   <span>PORTFOLIO VALUE</span>
@@ -479,6 +460,17 @@ function App() {
                   <h2>{formatMoney(calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
                   <small>Based on recorded portfolio positions</small>
                 </article>
+              </section>
+
+              <section className="mobile-service-grid" aria-label="Quick banking services">
+                <button onClick={() => setActive('My Portfolio')}><span className="mobile-service-icon">◈</span><strong>Portfolio</strong></button>
+                <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
+                <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
+                <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
+                <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>Activity</strong></button>
+                <button onClick={() => setActive('Support')}><span className="mobile-service-icon">♧</span><strong>Support</strong></button>
+                <button onClick={() => setActive('Notifications')}><span className="mobile-service-icon">♧</span><strong>Alerts</strong></button>
+                <button onClick={() => setActive('My Account')}><span className="mobile-service-icon">◎</span><strong>My Account</strong></button>
               </section>
 
               <section className="dash-content-grid">
