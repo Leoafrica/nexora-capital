@@ -231,6 +231,8 @@ function App() {
 
   const displayName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Nexora Member'
   const initials = displayName.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()
+  const completedTotal = (types) => workspace.transactions.filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  const accountCurrency = workspace.account?.account_currency || 'USD'
 
   useEffect(() => {
     if (active === 'Settings' && session) {
@@ -688,18 +690,18 @@ function App() {
               <div className="transaction-summary-grid">
                 <article className="transaction-summary-card">
                   <span>TOTAL DEPOSITS</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Amount setup pending</small>
+                  <h2>{formatMoney(completedTotal(['deposit']), accountCurrency)}</h2>
+                  <small>{accountCurrency} · Completed ledger records</small>
                 </article>
                 <article className="transaction-summary-card">
                   <span>TOTAL WITHDRAWALS</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Amount setup pending</small>
+                  <h2>{formatMoney(completedTotal(['withdrawal']), accountCurrency)}</h2>
+                  <small>{accountCurrency} · Completed ledger records</small>
                 </article>
                 <article className="transaction-summary-card">
                   <span>INVESTMENT ACTIVITY</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Amount setup pending</small>
+                  <h2>{formatMoney(completedTotal(['investment','redemption']), accountCurrency)}</h2>
+                  <small>{accountCurrency} · Completed ledger records</small>
                 </article>
               </div>
 
@@ -712,9 +714,10 @@ function App() {
                   <span className="market-status">SETUP IN PROGRESS ACCOUNT</span>
                 </div>
 
-                <div className="empty-activity">
-                  {workspaceLoading ? 'Loading transaction history...' : workspace.transactions.length ? `${workspace.transactions.length} transaction records found.` : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}
-                </div>
+                {workspace.transactions.length ? workspace.transactions.map(item => <article className="support-contact-item" key={item.id}>
+                  <strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()} · {formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
+                  <p>{item.description || item.reference || 'Account transaction'} · {new Date(item.created_at).toLocaleString()}</p>
+                </article>) : <div className="empty-activity">{workspaceLoading ? 'Loading transaction history...' : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}</div>}
               </div>
 
               <p className="stock-demo-note">
