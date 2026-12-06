@@ -435,8 +435,8 @@ function App() {
                 </article>
                 <article className="dash-stat">
                   <span>AVAILABLE BALANCE</span>
-                  <h2>—</h2>
-                  <small>Verified cash balance will display when ledger settlement is connected</small>
+                  <h2>{workspace.account?.account_status === 'active' ? formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD') : '—'}</h2>
+                  <small>{workspace.account?.account_status === 'active' ? 'Settled ledger balance' : 'Available after account activation'}</small>
                 </article>
                 <article className="dash-stat">
                   <span>TOTAL INVESTED</span>
