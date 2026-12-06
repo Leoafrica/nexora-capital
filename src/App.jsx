@@ -21,7 +21,7 @@ const detectSignupCountry = () => {
     'America/Chicago': 'US', 'America/Denver': 'US', 'America/Los_Angeles': 'US',
     'America/Sao_Paulo': 'BR',
   }
-  return timezoneCountry[timezone] || 'NG'
+  return timezoneCountry[timezone] || ''
 }function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
