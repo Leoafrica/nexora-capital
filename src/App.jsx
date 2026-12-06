@@ -488,10 +488,9 @@ function App() {
                 <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
                 <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
                 <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
-                <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>Activity</strong></button>
-                <button onClick={() => setActive('Support')}><span className="mobile-service-icon">♧</span><strong>Support</strong></button>
+                <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>History</strong></button>
+                <button onClick={() => setActive('Deposits')}><span className="mobile-service-icon">＋</span><strong>Deposit</strong></button>
                 <button onClick={() => setActive('Notifications')}><span className="mobile-service-icon">♧</span><strong>Alerts</strong></button>
-                <button onClick={() => setActive('My Account')}><span className="mobile-service-icon">◎</span><strong>My Account</strong></button>
               </section>
 
               <section className="dash-content-grid">
@@ -833,6 +832,28 @@ function App() {
                 <div className="empty-activity">
                   Market prices and trading are not connected yet. These features are being configured.
                 </div>
+              </div>
+            </section>
+          )}
+
+          {active === 'Deposits' && (
+            <section className="dash-panel inner-page">
+              <span>ACCOUNT SERVICES</span>
+              <h3>Deposit</h3>
+              <p>Review the status of deposit services for your Nexora account.</p>
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>ADD FUNDS</span><h3>Deposit options</h3></div>
+                <p>Deposit instructions and payment options will appear here once a verified payment provider and settlement account have been connected.</p>
+                <div className="auth-message" role="status">Deposits are not available yet. Please do not send funds to any personal account or unverified payment destination.</div>
+              </div>
+              <div className="transaction-history-panel">
+                <div className="transaction-history-heading"><div><span>ACCOUNT RECORDS</span><h3>Recent deposits</h3></div></div>
+                {workspace.transactions.filter(item => item.transaction_type === 'deposit').length ? workspace.transactions.filter(item => item.transaction_type === 'deposit').map(item => (
+                  <article className="support-contact-item" key={item.id}>
+                    <strong>{formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
+                    <p>{item.description || item.reference || 'Account deposit'} · {new Date(item.created_at).toLocaleString()}</p>
+                  </article>
+                )) : <div className="empty-activity">No deposit records yet.</div>}
               </div>
             </section>
           )}
