@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -1095,6 +1095,8 @@ function App() {
                     <strong>{customer.full_name || 'Nexora customer'}</strong>
                     <p>{account?.account_reference || 'Account reference pending'} · {account?.account_status || 'Status pending'}</p>
                     <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
+                    {staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
+                    {workspace.roles.includes('password_support') && staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
                   </article>
                 })}
                 {!staffWorkspace.customers.length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
