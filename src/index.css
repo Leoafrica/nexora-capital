@@ -1623,3 +1623,55 @@ button {
 @media (max-width: 520px) {
   .staff-form-columns { grid-template-columns: 1fr; }
 }
+
+
+/* BANK-STYLE PUBLIC NAVIGATION */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 82px;
+  box-shadow: 0 5px 22px rgba(16, 31, 55, .06);
+}
+.nav-links { gap: clamp(14px, 2.2vw, 30px); }
+.nav-links a {
+  position: relative;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: 2px;
+  height: 2px;
+  background: #b18d4e;
+  transition: right .2s ease;
+}
+.nav-links a:hover::after { right: 0; }
+.nav-actions { gap: 18px; }
+.nav-actions .login {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nav-button { white-space: nowrap; }
+@media (max-width: 900px) and (min-width: 761px) {
+  .navbar { padding-left: 4%; padding-right: 4%; }
+  .nav-links { gap: 13px; }
+  .nav-links a, .nav-actions .login { font-size: 11px; }
+  .nav-actions { gap: 10px; }
+  .nav-button { padding: 12px 14px; }
+}
+@media (max-width: 760px) {
+  .navbar { min-height: 72px; padding: 0 5%; }
+  .nav-links.mobile-open { top: 72px; }
+  .nav-links.mobile-open a { width: 100%; padding: 8px 0; }
+  .nav-actions .login { display: none; }
+  .nav-actions { margin-left: auto; }
+  .nav-button { padding: 10px 12px; }
+  .mobile-menu-button { margin-left: 10px; }
+}
