@@ -34,7 +34,7 @@ function App() {
   const [workspaceError, setWorkspaceError] = useState('')
   const [supportBusy, setSupportBusy] = useState(false)
   const [supportMessage, setSupportMessage] = useState('')
-  const [staffWorkspace, setStaffWorkspace] = useState({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [] })
+  const [staffWorkspace, setStaffWorkspace] = useState({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [], staffUsers: [] })
   const [staffLoading, setStaffLoading] = useState(false)
   const [staffError, setStaffError] = useState('')
   const [staffActionBusy, setStaffActionBusy] = useState(false)
