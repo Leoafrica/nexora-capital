@@ -119,6 +119,11 @@ export async function setStaffRole(userId, role, enabled) {
   if (error) throw error
 }
 
+export async function creditCustomerAccount(userId, amount, description) {
+  const { error } = await supabase.rpc('admin_credit_customer', { p_user_id: userId, p_amount: amount, p_description: description || null })
+  if (error) throw error
+}
+
 export async function setCustomerAccountStatus(userId, status) {
   const { error } = await supabase.rpc('admin_update_account_status', { p_user_id: userId, p_status: status })
   if (error) throw error
