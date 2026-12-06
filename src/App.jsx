@@ -5,13 +5,15 @@ import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
 import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
-function App() {
+const signupCountries = [\n  { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },\n]\n\nfunction App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
   const [authInitializing, setAuthInitializing] = useState(true)
   const [authMode, setAuthMode] = useState('login')
   const [authName, setAuthName] = useState('')
+  const [authPhone, setAuthPhone] = useState('')
+  const [authCountry, setAuthCountry] = useState('NG')
   const [authEmail, setAuthEmail] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authMessage, setAuthMessage] = useState('')
@@ -218,7 +220,7 @@ function App() {
           email: authEmail.trim(),
           password: authPassword,
           options: {
-            data: { full_name: authName.trim() },
+            data: { full_name: authName.trim(), phone: `${signupCountries.find(country => country.code === authCountry)?.dial || '+234'}${authPhone.replace(/\\D/g, '').replace(/^0+/, '')}`, country_code: authCountry },
             emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
           },
         })
@@ -337,7 +339,7 @@ function App() {
           <h1>{authMode === 'signup' ? 'Create your account.' : authMode === 'verify' ? 'Verify your email.' : authMode === 'reset' ? 'Reset your password.' : authMode === 'update' ? 'Choose a new password.' : 'Welcome back.'}</h1>
           <p className="auth-intro">{authMode === 'signup' ? 'Register with your email to access your Nexora customer portal.' : authMode === 'verify' ? `Enter the 6-digit code sent to ${authEmail}.` : authMode === 'reset' ? 'Enter your email address and we will send a password reset link.' : authMode === 'update' ? 'Create a new password to secure your account.' : 'Sign in securely to continue to your customer portal.'}</p>
           <form className="auth-form" onSubmit={handleAuthSubmit}>
-            {authMode === 'signup' && <label>Full name<input type="text" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Your full name" required /></label>}
+            {authMode === 'signup' && <label>Full name<input type="text" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Your full name" required /></label>}\n            {authMode === 'signup' && <><label>Country<select value={authCountry} onChange={(event) => setAuthCountry(event.target.value)} required>{signupCountries.map(country => <option key={country.code} value={country.code}>{country.name} ({country.dial})</option>)}</select></label><label>Phone number<input type="tel" autoComplete="tel-national" inputMode="tel" value={authPhone} onChange={(event) => setAuthPhone(event.target.value.replace(/[^0-9 ]/g, '').slice(0, 18))} placeholder="Enter your phone number" required /></label></>}
             {authMode !== 'update' && <label>Email address<input type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" required disabled={authMode === 'verify'} /></label>}
             {authMode === 'verify' && <label>Email verification code<input type="text" inputMode="numeric" autoComplete="one-time-code" value={authOtp} onChange={(event) => setAuthOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Enter 6-digit code" minLength={6} maxLength={6} pattern="[0-9]{6}" required /></label>}
             {authMode !== 'reset' && authMode !== 'verify' && <label>Password<input type="password" autoComplete={authMode === 'signup' || authMode === 'update' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
