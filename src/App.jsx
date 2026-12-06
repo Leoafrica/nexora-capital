@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -34,6 +34,9 @@ function App() {
   const [workspaceError, setWorkspaceError] = useState('')
   const [supportBusy, setSupportBusy] = useState(false)
   const [supportMessage, setSupportMessage] = useState('')
+  const [staffWorkspace, setStaffWorkspace] = useState({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [] })
+  const [staffLoading, setStaffLoading] = useState(false)
+  const [staffError, setStaffError] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -246,6 +249,22 @@ function App() {
     return () => { activeRequest = false }
   }, [session?.user?.id, active])
 
+  useEffect(() => {
+    const staffRoles = workspace.roles.filter(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role))
+    if (!session?.user?.id || !staffRoles.length) {
+      setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [] })
+      return
+    }
+    let activeRequest = true
+    setStaffLoading(true)
+    setStaffError('')
+    loadStaffWorkspace(staffRoles)
+      .then(data => { if (activeRequest) setStaffWorkspace(data) })
+      .catch(error => { if (activeRequest) setStaffError(error.message || 'Staff records could not be loaded.') })
+      .finally(() => { if (activeRequest) setStaffLoading(false) })
+    return () => { activeRequest = false }
+  }, [session?.user?.id, workspace.roles.join('|')])
+
   const goHome = () => {
     setPage('home')
     window.scrollTo(0, 0)
@@ -337,6 +356,13 @@ function App() {
               ◇ <span>{item}</span>
             </button>
           ))}
+
+          {workspace.roles.length > 0 && (
+            <>
+              <span className="dash-label">STAFF</span>
+              <button className={`dash-link ${active === 'Staff Workspace' ? 'selected' : ''}`} onClick={() => setActive('Staff Workspace')}>▦ <span>Staff Workspace</span></button>
+            </>
+          )}
 
           <button className="dash-link logout" onClick={handleSignOut}>
             ↪ <span>Sign out</span>
@@ -809,6 +835,52 @@ function App() {
                 </article>
               ))}
               {!workspace.notifications.length && !workspace.announcements.length && <div className="empty-activity">You're all caught up. New account updates will appear here.</div>}
+            </section>
+          )}
+
+          {active === 'Staff Workspace' && workspace.roles.length > 0 && (
+            <section className="dash-panel inner-page staff-workspace">
+              <span>RESTRICTED STAFF AREA</span>
+              <h3>Staff workspace</h3>
+              <p>Access is based on the permissions assigned to your account.</p>
+              {staffLoading && <div className="auth-message" role="status">Loading authorized staff records...</div>}
+              {staffError && <div className="auth-message" role="alert">{staffError}</div>}
+              <div className="dash-stats">
+                <article className="dash-stat"><span>CUSTOMER PROFILES</span><h2>{staffWorkspace.customers.length}</h2><small>Latest 100 profiles</small></article>
+                <article className="dash-stat"><span>ACCOUNT RECORDS</span><h2>{staffWorkspace.accounts.length}</h2><small>Latest 100 accounts</small></article>
+                {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
+              </div>
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>CUSTOMER DIRECTORY</span><h3>Recent customer accounts</h3></div>
+                {staffWorkspace.customers.map(customer => {
+                  const account = staffWorkspace.accounts.find(item => item.user_id === customer.user_id)
+                  return <article className="support-contact-item" key={customer.user_id}>
+                    <strong>{customer.full_name || 'Nexora customer'}</strong>
+                    <p>{account?.account_reference || 'Account reference pending'} · {account?.account_status || 'Status pending'}</p>
+                    <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
+                  </article>
+                })}
+                {!staffWorkspace.customers.length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
+              </div>
+              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group">
+                <div className="settings-group-heading"><span>FINANCE OPERATIONS</span><h3>Recent withdrawal requests</h3></div>
+                {staffWorkspace.withdrawals.map(item => <article className="support-contact-item" key={item.id}>
+                  <strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong>
+                  <p>{item.payout_method} · Customer {item.user_id.slice(0,8)}</p>
+                  <small>{new Date(item.created_at).toLocaleString()}</small>
+                </article>)}
+                {!staffWorkspace.withdrawals.length && <p className="settings-privacy-note">No withdrawal requests recorded.</p>}
+              </div>}
+              {workspace.roles.some(role => ['admin','manager','password_support'].includes(role)) && <div className="settings-group">
+                <div className="settings-group-heading"><span>CUSTOMER CARE</span><h3>Recent support tickets</h3></div>
+                {staffWorkspace.tickets.map(ticket => <article className="support-contact-item" key={ticket.id}>
+                  <strong>{ticket.subject} · {ticket.status.replaceAll('_',' ').toUpperCase()}</strong>
+                  <p>{ticket.message}</p>
+                  <small>Customer {ticket.user_id.slice(0,8)} · {new Date(ticket.created_at).toLocaleString()}</small>
+                </article>)}
+                {!staffWorkspace.tickets.length && <p className="settings-privacy-note">No support tickets recorded.</p>}
+              </div>}
+              <p className="stock-demo-note">This workspace currently provides read-only oversight. Role changes, balance adjustments and payout approvals require separately secured server-side workflows and are not enabled here.</p>
             </section>
           )}
 
