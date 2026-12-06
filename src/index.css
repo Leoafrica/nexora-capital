@@ -1541,3 +1541,52 @@ button {
   border-color: #b18d4e;
   box-shadow: 0 0 0 3px rgba(177, 141, 78, .12);
 }
+
+
+/* Staff operations */
+.staff-action-form {
+  display: grid;
+  gap: 12px;
+  max-width: 680px;
+  margin: 14px 0;
+}
+.staff-action-form label,
+.staff-record form {
+  display: grid;
+  gap: 7px;
+  color: #35445a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.staff-action-form input,
+.staff-action-form select,
+.staff-action-form textarea,
+.staff-record form input,
+.staff-record form select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #dfe2e7;
+  border-radius: 6px;
+  padding: 9px 11px;
+  background: #fff;
+  color: #17243a;
+  font: 13px 'DM Sans', sans-serif;
+}
+.staff-action-form textarea { resize: vertical; }
+.staff-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e9edf2;
+}
+.staff-record p { margin: 6px 0; color: #59677a; font-size: 12px; }
+.staff-record small { color: #788496; font-size: 11px; }
+.staff-record form { align-content: start; }
+.staff-record form .support-submit-button,
+.staff-action-form .support-submit-button { width: 100%; }
+.staff-admin-tools { margin-top: 22px; }
+.staff-record-list { margin-top: 12px; }
+@media (max-width: 680px) {
+  .staff-record { grid-template-columns: 1fr; }
+}
