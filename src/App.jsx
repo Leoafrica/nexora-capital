@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
+import { loadCustomerWorkspace, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -28,6 +29,11 @@ function App() {
   const [emailNotifications, setEmailNotifications] = useState(true)
   const [activityNotifications, setActivityNotifications] = useState(true)
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [workspace, setWorkspace] = useState({ profile: null, account: null, positions: [], transactions: [], withdrawals: [], tickets: [], notifications: [], announcements: [], roles: [] })
+  const [workspaceLoading, setWorkspaceLoading] = useState(false)
+  const [workspaceError, setWorkspaceError] = useState('')
+  const [supportBusy, setSupportBusy] = useState(false)
+  const [supportMessage, setSupportMessage] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -225,6 +231,21 @@ function App() {
     }
   }, [active, session])
 
+  useEffect(() => {
+    if (!session?.user?.id) {
+      setWorkspace({ profile: null, account: null, positions: [], transactions: [], withdrawals: [], tickets: [], notifications: [], announcements: [], roles: [] })
+      return
+    }
+    let activeRequest = true
+    setWorkspaceLoading(true)
+    setWorkspaceError('')
+    loadCustomerWorkspace(session.user.id)
+      .then(data => { if (activeRequest) setWorkspace(data) })
+      .catch(error => { if (activeRequest) setWorkspaceError(error.message || 'Could not load your account information.') })
+      .finally(() => { if (activeRequest) setWorkspaceLoading(false) })
+    return () => { activeRequest = false }
+  }, [session?.user?.id, active])
+
   const goHome = () => {
     setPage('home')
     window.scrollTo(0, 0)
@@ -290,12 +311,12 @@ function App() {
             <div className="avatar">{initials}</div>
             <div>
               <strong>{displayName}</strong>
-              <small>Customer account</small>
+              <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
             </div>
           </div>
 
           <span className="dash-label">WORKSPACE</span>
-          {['Overview', 'My Portfolio', 'Stock Markets', 'Transactions'].map(item => (
+          {['Overview', 'My Portfolio', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
@@ -307,7 +328,7 @@ function App() {
           ))}
 
           <span className="dash-label">ACCOUNT</span>
-          {['My Account', 'Settings', 'Support'].map(item => (
+          {['My Account', 'Settings', 'Support', ...(workspace.roles.some(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role)) ? ['Staff Workspace'] : [])].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
@@ -329,7 +350,7 @@ function App() {
               <h2>{active}</h2>
             </div>
             <div className="dash-top-actions">
-              <span className="demo-badge">CUSTOMER ACCOUNT</span>
+              <span className="demo-badge">{workspace.account?.account_status?.toUpperCase() || 'ACCOUNT SETUP'}</span>
               <div className="avatar small-avatar">{initials}</div>
             </div>
           </header>
@@ -348,18 +369,18 @@ function App() {
               <section className="dash-stats">
                 <article className="dash-stat">
                   <span>PORTFOLIO VALUE</span>
-                  <h2>$0.00</h2>
-                  <small>Setup in progress</small>
+                  <h2>{formatMoney(calculatePortfolioValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
+                  <small>{workspace.positions.length} recorded holdings</small>
                 </article>
                 <article className="dash-stat">
                   <span>AVAILABLE BALANCE</span>
-                  <h2>$0.00</h2>
-                  <small>Account setup in progress</small>
+                  <h2>—</h2>
+                  <small>Verified cash balance will display when ledger settlement is connected</small>
                 </article>
                 <article className="dash-stat">
                   <span>TOTAL INVESTED</span>
-                  <h2>$0.00</h2>
-                  <small>Not yet invested</small>
+                  <h2>{formatMoney(calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
+                  <small>Based on recorded portfolio positions</small>
                 </article>
               </section>
 
@@ -374,8 +395,8 @@ function App() {
                   </div>
                   <div className="empty-chart">
                     <div className="chart-line">◇</div>
-                    <strong>Your investment journey begins here</strong>
-                    <p>Your portfolio activity will appear here.</p>
+                    <strong>{workspace.positions.length ? 'Your portfolio is taking shape' : 'Your investment journey begins here'}</strong>
+                    <p>{workspace.positions.length ? 'Your recorded holdings and market valuations are shown in My Portfolio.' : 'Your portfolio activity will appear here after verified investment records are added.'}</p>
                   </div>
                 </article>
 
@@ -403,7 +424,7 @@ function App() {
                   <button className="text-action" onClick={() => setActive('Transactions')}>View all →</button>
                 </div>
                 <div className="empty-activity">
-                  No transactions yet. Your account activity will appear here.
+                  {workspace.transactions.length ? `${workspace.transactions.length} transaction records are available in your account.` : 'No transactions yet. Your account activity will appear here.'}
                 </div>
               </section>
             </>
@@ -418,23 +439,23 @@ function App() {
               <div className="portfolio-summary-grid">
                 <article className="portfolio-summary-card">
                   <span>PORTFOLIO VALUE</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Balance setup pending</small>
+                  <h2>{formatMoney(calculatePortfolioValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
+                  <small>{workspace.positions.length} recorded positions</small>
                 </article>
                 <article className="portfolio-summary-card">
                   <span>TOTAL INVESTED</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Amount setup pending</small>
+                  <h2>{formatMoney(calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
+                  <small>Recorded cost basis</small>
                 </article>
                 <article className="portfolio-summary-card">
                   <span>PROFIT / LOSS</span>
-                  <h2>$0.00</h2>
-                  <small>USD · Performance setup pending</small>
+                  <h2>{formatMoney(calculatePortfolioValue(workspace.positions) - calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
+                  <small>Indicative change from available quotes</small>
                 </article>
               </div>
 
               <div className="empty-activity">
-                Your investment account is being configured. Your holdings and performance will appear here once the investment service is connected.
+                {workspaceLoading ? 'Loading your portfolio...' : workspace.positions.length ? `${workspace.positions.length} holdings are linked to your account.` : 'Your investment account is being configured. Your holdings and performance will appear here once verified investment records are added.'}
               </div>
               <p className="stock-demo-note">
                 Account figures are not live yet. Investment and trading services are still being configured.
@@ -588,7 +609,7 @@ function App() {
                 </div>
 
                 <div className="empty-activity">
-                  No transactions available yet. Your account activity will appear here when the platform is configured.
+                  {workspaceLoading ? 'Loading transaction history...' : workspace.transactions.length ? `${workspace.transactions.length} transaction records found.` : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}
                 </div>
               </div>
 
@@ -624,11 +645,11 @@ function App() {
                 </article>
                 <article className="account-detail-card">
                   <span>PHONE NUMBER</span>
-                  <strong>Not configured</strong>
+                  <strong>{workspace.profile?.phone || 'Not configured'}</strong>
                 </article>
                 <article className="account-detail-card">
                   <span>ACCOUNT TYPE</span>
-                  <strong>Registered customer</strong>
+                  <strong>{workspace.account?.account_status || 'Pending activation'}</strong>
                 </article>
               </div>
 
@@ -819,9 +840,25 @@ function App() {
                   <span>SEND AN ENQUIRY</span>
                   <h3>Contact support</h3>
                 </div>
-                <form onSubmit={(event) => {
+                <form onSubmit={async (event) => {
                   event.preventDefault()
-                  alert('Support messaging is not connected yet.')
+                  const form = event.currentTarget
+                  const values = new FormData(form)
+                  setSupportBusy(true)
+                  setSupportMessage('')
+                  try {
+                    await submitSupportTicket({
+                      userId: session.user.id,
+                      subject: String(values.get('subject') || ''),
+                      message: String(values.get('message') || ''),
+                    })
+                    form.reset()
+                    setSupportMessage('Your support request has been submitted.')
+                  } catch (error) {
+                    setSupportMessage(error.message || 'Your request could not be submitted.')
+                  } finally {
+                    setSupportBusy(false)
+                  }
                 }}>
                   <div className="support-form-grid">
                     <label>
@@ -835,15 +872,16 @@ function App() {
                   </div>
                   <label className="support-message-label">
                     Subject
-                    <input type="text" placeholder="What do you need help with?" required />
+                    <input type="text" name="subject" placeholder="What do you need help with?" required />
                   </label>
                   <label className="support-message-label">
                     Message
-                    <textarea rows="5" placeholder="Describe your enquiry..." required />
+                    <textarea name="message" rows="5" placeholder="Describe your enquiry..." required />
                   </label>
-                  <button type="submit" className="support-submit-button">Submit enquiry</button>
+                  <button type="submit" className="support-submit-button" disabled={supportBusy}>{supportBusy ? "Submitting..." : "Submit enquiry"}</button>
                 </form>
-                <p className="stock-demo-note">Support messaging is being configured. This form does not send or store messages yet.</p>
+                {supportMessage && <p className="auth-message" role="status">{supportMessage}</p>}
+                <p className="stock-demo-note">Your support request is stored securely in your Nexora account.</p>
               </div>
             </section>
           )}
