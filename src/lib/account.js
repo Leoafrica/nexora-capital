@@ -168,3 +168,8 @@ export async function reviewInvestmentOrder(orderId, status, note) {
   })
   if (error) throw error
 }
+
+export async function markNotificationRead(notificationId) {
+  const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', notificationId)
+  if (error) throw error
+}
