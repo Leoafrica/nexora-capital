@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -907,6 +907,12 @@ function App() {
                   <strong>{item.title}</strong>
                   <p>{item.body}</p>
                   <small>{new Date(item.created_at || item.published_at).toLocaleString()}</small>
+                  {item.kind === 'notification' && <button type="button" className="auth-text-button" disabled={Boolean(item.read_at)} onClick={async () => {
+                    try {
+                      await markNotificationRead(item.id)
+                      setWorkspace(await loadCustomerWorkspace(session.user.id))
+                    } catch (error) { setWorkspaceError(error.message || 'Could not update notification.') }
+                  }}>{item.read_at ? 'Read' : 'Mark as read'}</button>}
                 </article>
               ))}
               {!workspace.notifications.length && !workspace.announcements.length && <div className="empty-activity">You're all caught up. New account updates will appear here.</div>}
