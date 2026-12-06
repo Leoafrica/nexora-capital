@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, creditCustomerAccount, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 const signupCountries = [
   { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },
@@ -1363,6 +1363,18 @@ function App() {
                     <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
                     {staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
                     {workspace.roles.includes('password_support') && staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
+                    {workspace.roles.includes('admin') && account && <form className="staff-action-form" onSubmit={event => {
+                      event.preventDefault()
+                      const values = new FormData(event.currentTarget)
+                      const amount = Number(values.get('amount'))
+                      const description = String(values.get('description') || '')
+                      runStaffAction(() => creditCustomerAccount(customer.user_id, amount, description), 'Customer account credited successfully.')
+                      event.currentTarget.reset()
+                    }}>
+                      <label>Credit amount ({account.account_currency})<input name="amount" type="number" min="0.01" max="1000000000" step="0.01" required placeholder="Enter amount" /></label>
+                      <label>Credit description<input name="description" maxLength="250" placeholder="Reason for credit (optional)" /></label>
+                      <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Processing...' : 'Credit account'}</button>
+                    </form>}
                   </article>
                 })}
                 {!staffWorkspace.customers.length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
