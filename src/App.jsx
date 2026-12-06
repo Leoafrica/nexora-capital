@@ -1091,7 +1091,7 @@ function App() {
               {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
                 <div className="settings-group-heading"><span>FINANCE OPERATIONS</span><h3>Withdrawal review queue</h3></div>
                 {staffWorkspace.withdrawals.map(item => <article className="staff-record" key={item.id}>
-                  <div><strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong><p>Customer {item.user_id.slice(0,8)} · {item.payout_method}</p><small>{new Date(item.created_at).toLocaleString()}</small></div>
+                  <div><strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong><p>Customer {item.user_id.slice(0,8)} · {item.payout_method}</p><p>Destination: {item.payout_details?.destination || 'Not provided'}</p><small>{new Date(item.created_at).toLocaleString()}</small></div>
                   <form onSubmit={event => {
                     event.preventDefault()
                     const values = new FormData(event.currentTarget)
