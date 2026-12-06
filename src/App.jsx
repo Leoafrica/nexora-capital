@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -29,7 +29,7 @@ function App() {
   const [emailNotifications, setEmailNotifications] = useState(true)
   const [activityNotifications, setActivityNotifications] = useState(true)
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [workspace, setWorkspace] = useState({ profile: null, account: null, positions: [], transactions: [], withdrawals: [], tickets: [], notifications: [], announcements: [], roles: [] })
+  const [workspace, setWorkspace] = useState({ profile: null, account: null, positions: [], transactions: [], withdrawals: [], tickets: [], notifications: [], announcements: [], roles: [], products: [], orders: [] })
   const [workspaceLoading, setWorkspaceLoading] = useState(false)
   const [workspaceError, setWorkspaceError] = useState('')
   const [supportBusy, setSupportBusy] = useState(false)
@@ -39,6 +39,8 @@ function App() {
   const [staffError, setStaffError] = useState('')
   const [staffActionBusy, setStaffActionBusy] = useState(false)
   const [staffActionMessage, setStaffActionMessage] = useState('')
+  const [orderBusy, setOrderBusy] = useState(false)
+  const [orderMessage, setOrderMessage] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -357,13 +359,13 @@ function App() {
           </div>
 
           <span className="dash-label">WORKSPACE</span>
-          {['Overview', 'My Portfolio', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
+          {['Overview', 'My Portfolio', 'Investment Products', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
               onClick={() => setActive(item)}
             >
-              {item === 'Overview' ? '⌂' : item === 'My Portfolio' ? '◈' : item === 'Stock Markets' ? '⌁' : '↔'}
+              {item === 'Overview' ? '⌂' : item === 'My Portfolio' ? '◈' : item === 'Stock Markets' ? '⌁' : item === 'Investment Products' ? '◉' : '↔'}
               <span>{item}</span>
             </button>
           ))}
@@ -511,6 +513,57 @@ function App() {
               <p className="stock-demo-note">
                 Account figures are not live yet. Investment and trading services are still being configured.
               </p>
+            </section>
+          )}
+
+          {active === 'Investment Products' && (
+            <section className="dash-panel inner-page">
+              <span>INVESTMENT OPPORTUNITIES</span>
+              <h3>Investment products</h3>
+              <p>Review product information and submit an investment request for staff review.</p>
+              {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
+              <div className="product-grid">
+                {workspace.products.map(product => <article className="investment-product-card" key={product.id}>
+                  <div className="product-card-top"><span>{product.category}</span><span className="market-status">{(product.risk_level || 'RISK NOT SET').replaceAll('_',' ').toUpperCase()}</span></div>
+                  <h3>{product.name}</h3>
+                  <p>{product.description || 'Product information will be updated by Nexora.'}</p>
+                  <div className="product-meta"><span>Minimum</span><strong>{formatMoney(product.minimum_amount, product.currency)}</strong></div>
+                  <div className="product-meta"><span>Currency</span><strong>{product.currency}</strong></div>
+                  {product.term_label && <div className="product-meta"><span>Term</span><strong>{product.term_label}</strong></div>}
+                  <form className="staff-action-form" onSubmit={async event => {
+                    event.preventDefault()
+                    const form = event.currentTarget
+                    const values = new FormData(form)
+                    setOrderBusy(true)
+                    setOrderMessage('')
+                    try {
+                      await submitInvestmentOrder({ userId: session.user.id, productId: product.id, amount: Number(values.get('amount')), currency: product.currency, note: String(values.get('note') || '') })
+                      const updated = await loadCustomerWorkspace(session.user.id)
+                      setWorkspace(updated)
+                      setOrderMessage('Your investment request has been submitted for review. No funds have been taken.')
+                      form.reset()
+                    } catch (error) {
+                      setOrderMessage(error.message || 'Your investment request could not be submitted.')
+                    } finally {
+                      setOrderBusy(false)
+                    }
+                  }}>
+                    <label>Amount ({product.currency})<input name="amount" type="number" min={product.minimum_amount} step="0.01" required placeholder={String(product.minimum_amount)} /></label>
+                    <label>Note (optional)<input name="note" maxLength="500" placeholder="Add a note for the team" /></label>
+                    <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
+                  </form>
+                </article>)}
+                {!workspace.products.length && <div className="empty-activity">Investment products are being prepared. Published opportunities will appear here when available.</div>}
+              </div>
+              <div className="transaction-history-panel">
+                <div className="transaction-history-heading"><div><span>YOUR REQUESTS</span><h3>Investment request history</h3></div></div>
+                {workspace.orders.map(order => <article className="support-contact-item" key={order.id}>
+                  <strong>{order.investment_products?.name || 'Investment request'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong>
+                  <p>{formatMoney(order.amount,order.currency)} · {new Date(order.created_at).toLocaleString()}</p>
+                </article>)}
+                {!workspace.orders.length && <p className="settings-privacy-note">No investment requests have been submitted yet.</p>}
+              </div>
+              <p className="stock-demo-note">Submitting a request does not execute a trade or debit your account. Execution will only be enabled after the appropriate regulated investment and settlement services are connected.</p>
             </section>
           )}
 
@@ -904,6 +957,43 @@ function App() {
                 </div>
 
                 <div className="settings-group staff-admin-tools">
+                  <div className="settings-group-heading"><span>PRODUCT CATALOGUE</span><h3>Create an investment product</h3></div>
+                  <form className="staff-action-form" onSubmit={event => {
+                    event.preventDefault()
+                    const form = event.currentTarget
+                    const values = new FormData(form)
+                    runStaffAction(() => saveInvestmentProduct({
+                      name: String(values.get('name')), category: String(values.get('category')),
+                      description: String(values.get('description')), currency: String(values.get('currency')),
+                      minimum_amount: Number(values.get('minimum_amount')), risk_level: String(values.get('risk_level')),
+                      term_label: String(values.get('term_label')), is_published: values.get('is_published') === 'on',
+                    }), 'Investment product saved.')
+                    form.reset()
+                  }}>
+                    <label>Product name<input name="name" required maxLength="120" placeholder="Global Equity Fund" /></label>
+                    <label>Category<input name="category" required maxLength="80" placeholder="Equities" /></label>
+                    <label>Description<textarea name="description" rows="3" maxLength="4000" placeholder="Explain the product, its risks and terms." /></label>
+                    <div className="staff-form-columns">
+                      <label>Currency<select name="currency" defaultValue="USD"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option></select></label>
+                      <label>Minimum amount<input name="minimum_amount" type="number" min="0" step="0.01" defaultValue="0" required /></label>
+                    </div>
+                    <div className="staff-form-columns">
+                      <label>Risk level<select name="risk_level" defaultValue="moderate"><option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option><option value="very_high">Very high</option></select></label>
+                      <label>Term label<input name="term_label" maxLength="120" placeholder="Open-ended" /></label>
+                    </div>
+                    <label className="staff-checkbox-label"><input name="is_published" type="checkbox" /> Publish to customers</label>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Saving...' : 'Save investment product'}</button>
+                  </form>
+                  <div className="staff-record-list">
+                    {staffWorkspace.products?.map(product => <article className="support-contact-item" key={product.id}>
+                      <strong>{product.name} · {product.is_published ? 'PUBLISHED' : 'DRAFT'}</strong>
+                      <p>{product.category} · Minimum {formatMoney(product.minimum_amount,product.currency)} · {product.risk_level || 'Risk not set'}</p>
+                      <button className="auth-text-button" type="button" disabled={staffActionBusy} onClick={() => runStaffAction(() => saveInvestmentProduct({ ...product, is_published: !product.is_published }), product.is_published ? 'Product unpublished.' : 'Product published.')}>{product.is_published ? 'Unpublish' : 'Publish'}</button>
+                    </article>)}
+                  </div>
+                </div>
+
+                <div className="settings-group staff-admin-tools">
                   <div className="settings-group-heading"><span>COMMUNICATIONS</span><h3>Publish an announcement</h3></div>
                   <p>Publishing sends an in-app notification to every registered account.</p>
                   <form className="staff-action-form" onSubmit={event => {
@@ -932,6 +1022,24 @@ function App() {
                   <label>New status<select name="status" defaultValue="active"><option value="pending">Pending</option><option value="active">Active</option><option value="restricted">Restricted</option><option value="closed">Closed</option></select></label>
                   <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Saving...' : 'Update account status'}</button>
                 </form>
+              </div>}
+
+              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
+                <div className="settings-group-heading"><span>INVESTMENT OPERATIONS</span><h3>Investment order review</h3></div>
+                {staffWorkspace.orders?.map(order => <article className="staff-record" key={order.id}>
+                  <div><strong>{order.investment_products?.name || 'Investment order'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong><p>{formatMoney(order.amount,order.currency)} · Customer {order.user_id.slice(0,8)}</p><small>{new Date(order.created_at).toLocaleString()}</small></div>
+                  <form onSubmit={event => {
+                    event.preventDefault()
+                    const values = new FormData(event.currentTarget)
+                    runStaffAction(() => reviewInvestmentOrder(order.id,String(values.get('status')),String(values.get('note'))),'Investment order review saved and customer notified.')
+                  }}>
+                    <select name="status" defaultValue={order.status === 'submitted' ? 'under_review' : order.status}><option value="under_review">Under review</option><option value="approved">Approve request</option><option value="rejected">Reject request</option></select>
+                    <input name="note" maxLength="1000" placeholder="Internal note" />
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>Save review</button>
+                  </form>
+                </article>)}
+                {!staffWorkspace.orders?.length && <p className="settings-privacy-note">No investment orders recorded.</p>}
+                <p className="stock-demo-note">Approval is not trade execution. Executed status is reserved for a verified trading integration.</p>
               </div>}
 
               {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
