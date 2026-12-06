@@ -520,35 +520,101 @@ function App() {
           )}
 
           {active === 'My Portfolio' && (
-            <section className="dash-panel inner-page">
-              <span>INVESTMENTS</span>
-              <h3>Your portfolio</h3>
-              <p>Track your investment value and performance in US dollars.</p>
+            <section className="portfolio-page">
+              <div className="portfolio-page-heading">
+                <div>
+                  <span>WEALTH MANAGEMENT</span>
+                  <h3>My Portfolio</h3>
+                  <p>View your recorded investments, holdings and portfolio activity in one place.</p>
+                </div>
+                <div className="portfolio-page-actions">
+                  <button className="portfolio-outline-button" onClick={() => setActive('Stock Markets')}>Explore markets</button>
+                  <button className="portfolio-primary-button" onClick={() => setActive('Investment Products')}>Explore investments</button>
+                </div>
+              </div>
 
               <div className="portfolio-summary-grid">
-                <article className="portfolio-summary-card">
-                  <span>PORTFOLIO VALUE</span>
+                <article className="portfolio-summary-card portfolio-value-card">
+                  <span>TOTAL PORTFOLIO VALUE</span>
                   <h2>{formatMoney(calculatePortfolioValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
-                  <small>{workspace.positions.length} recorded positions</small>
+                  <small>{workspace.positions.length} recorded holdings</small>
                 </article>
                 <article className="portfolio-summary-card">
-                  <span>TOTAL INVESTED</span>
+                  <span>AMOUNT INVESTED</span>
                   <h2>{formatMoney(calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
-                  <small>Recorded cost basis</small>
+                  <small>From recorded position cost basis</small>
                 </article>
                 <article className="portfolio-summary-card">
-                  <span>PROFIT / LOSS</span>
-                  <h2>{formatMoney(calculatePortfolioValue(workspace.positions) - calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
-                  <small>Indicative change from available quotes</small>
+                  <span>UNREALISED PROFIT / LOSS</span>
+                  <h2>{workspace.positions.length && workspace.positions.every(position => {
+                    const quote = position.market_instruments?.market_quotes
+                    return Number((Array.isArray(quote) ? quote[0]?.price : quote?.price) || 0) > 0
+                  }) ? formatMoney(calculatePortfolioValue(workspace.positions) - calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD') : '—'}</h2>
+                  <small>Shown when current market quotes are available</small>
                 </article>
               </div>
 
-              <div className="empty-activity">
-                {workspaceLoading ? 'Loading your portfolio...' : workspace.positions.length ? `${workspace.positions.length} holdings are linked to your account.` : 'Your investment account is being configured. Your holdings and performance will appear here once verified investment records are added.'}
+              <div className="portfolio-section-card">
+                <div className="portfolio-section-heading">
+                  <div><span>YOUR ASSETS</span><h4>Holdings</h4></div>
+                  <span className="portfolio-count">{workspace.positions.length} positions</span>
+                </div>
+                {workspaceLoading ? (
+                  <div className="portfolio-empty-state"><strong>Loading your holdings…</strong><p>Your latest portfolio records are being retrieved.</p></div>
+                ) : workspace.positions.length ? (
+                  <div className="portfolio-holdings-list">
+                    {workspace.positions.map(position => {
+                      const quoteRecord = position.market_instruments?.market_quotes
+                      const currentPrice = Number((Array.isArray(quoteRecord) ? quoteRecord[0]?.price : quoteRecord?.price) || 0)
+                      const quantity = Number(position.quantity || 0)
+                      const cost = Number(position.average_cost || 0)
+                      const marketValue = quantity * (currentPrice > 0 ? currentPrice : cost)
+                      const title = position.market_instruments?.name || position.investment_products?.name || 'Investment holding'
+                      const symbol = position.market_instruments?.symbol || position.currency || 'ASSET'
+                      return (
+                        <article className="portfolio-holding-row" key={position.id}>
+                          <div className="portfolio-asset-icon">{title.slice(0,1).toUpperCase()}</div>
+                          <div className="portfolio-asset-name"><strong>{title}</strong><small>{symbol} · {position.position_status?.replaceAll('_',' ') || 'open'}</small></div>
+                          <div className="portfolio-holding-metric"><small>Quantity</small><strong>{quantity.toLocaleString('en-US', { maximumFractionDigits: 6 })}</strong></div>
+                          <div className="portfolio-holding-metric"><small>Average cost</small><strong>{formatMoney(cost, position.currency || 'USD')}</strong></div>
+                          <div className="portfolio-holding-metric"><small>{currentPrice > 0 ? 'Market value' : 'Recorded cost value'}</small><strong>{formatMoney(marketValue, position.currency || 'USD')}</strong></div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="portfolio-empty-state">
+                    <div className="portfolio-empty-icon">◈</div>
+                    <strong>Your portfolio is ready for your first holding</strong>
+                    <p>When an investment is reviewed and recorded in your account, it will appear here with its quantity, cost and available market valuation.</p>
+                    <div className="portfolio-empty-actions">
+                      <button className="portfolio-primary-button" onClick={() => setActive('Investment Products')}>Browse investment products</button>
+                      <button className="portfolio-outline-button" onClick={() => setActive('Stock Markets')}>View markets</button>
+                    </div>
+                  </div>
+                )}
               </div>
-              <p className="stock-demo-note">
-                Account figures are not live yet. Investment and trading services are still being configured.
-              </p>
+
+              <div className="portfolio-section-card">
+                <div className="portfolio-section-heading">
+                  <div><span>PORTFOLIO ACTIVITY</span><h4>Investment requests</h4></div>
+                  <button className="portfolio-text-button" onClick={() => setActive('Investment Products')}>Explore products →</button>
+                </div>
+                {workspace.orders.length ? (
+                  <div className="portfolio-orders-list">
+                    {workspace.orders.slice(0,5).map(order => (
+                      <article className="portfolio-order-row" key={order.id}>
+                        <div><strong>{order.investment_products?.name || 'Investment request'}</strong><small>{new Date(order.created_at).toLocaleDateString()}</small></div>
+                        <strong>{formatMoney(order.amount, order.currency)}</strong>
+                        <span className={`portfolio-order-status status-${order.status}`}>{order.status.replaceAll('_',' ')}</span>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="portfolio-activity-empty">No investment requests yet. Your submitted requests and their review status will appear here.</div>
+                )}
+              </div>
+              <p className="portfolio-disclaimer">Portfolio figures are calculated from records in your account. Market values and profit/loss are shown only when current quote data is available. Investment values can rise or fall.</p>
             </section>
           )}
 
