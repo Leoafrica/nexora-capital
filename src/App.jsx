@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -680,6 +680,41 @@ function App() {
                   </div>
                 </section>
 
+                <section className="stock-category-section">
+                  <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
+                  <h3>Connected market instruments</h3>
+                  <p>Instruments configured in the Nexora database. Live prices appear only when a verified market-data source is connected.</p>
+                  <div className="stock-list">
+                    {workspace.instruments.map(instrument => {
+                      const quoteRecord = instrument.market_quotes
+                      const quote = Array.isArray(quoteRecord) ? quoteRecord[0] : quoteRecord
+                      const saved = workspace.watchlist.some(item => item.instrument_id === instrument.id)
+                      return <article className="stock-list-card" key={instrument.id}>
+                        <div className="stock-company-info"><strong>{instrument.symbol}</strong><div><h4>{instrument.name}</h4><span>{instrument.exchange || instrument.asset_type}</span></div></div>
+                        <div className="stock-currency"><span>{quote?.price != null ? formatMoney(quote.price,instrument.currency) : 'Quote not connected'}</span><small>{quote?.as_of ? new Date(quote.as_of).toLocaleString() : instrument.currency}</small></div>
+                        <button className="auth-text-button" type="button" onClick={async () => {
+                          try {
+                            if (saved) {
+                              const row = workspace.watchlist.find(item => item.instrument_id === instrument.id)
+                              await removeFromWatchlist(row.id)
+                            } else await addToWatchlist(session.user.id,instrument.id)
+                            setWorkspace(await loadCustomerWorkspace(session.user.id))
+                          } catch (error) { setOrderMessage(error.message || 'Watchlist could not be updated.') }
+                        }}>{saved ? 'Remove from watchlist' : 'Add to watchlist'}</button>
+                      </article>
+                    })}
+                    {!workspace.instruments.length && <div className="empty-activity">The market catalogue is being configured. Instruments added by Nexora administrators will appear here.</div>}
+                  </div>
+                </section>
+                <section className="stock-category-section">
+                  <span className="category-eyebrow">YOUR SAVED MARKETS</span>
+                  <h3>Watchlist</h3>
+                  {workspace.watchlist.map(item => <article className="support-contact-item" key={item.id}>
+                    <strong>{item.market_instruments?.symbol || 'Instrument'} · {item.market_instruments?.name || 'Market item'}</strong>
+                    <p>{item.market_instruments?.exchange || 'Exchange not set'} · {item.market_instruments?.currency || ''}</p>
+                  </article>)}
+                  {!workspace.watchlist.length && <p className="settings-privacy-note">Add instruments to your watchlist to keep them together.</p>}
+                </section>
                 <div className="empty-activity">
                   Market prices and trading are not connected yet. These features are being configured.
                 </div>
@@ -1013,6 +1048,46 @@ function App() {
               </div>
 
               {workspace.roles.some(role => ['admin','manager'].includes(role)) && <>
+                <div className="settings-group staff-admin-tools">
+                  <div className="settings-group-heading"><span>MARKET CATALOGUE</span><h3>Add a market instrument</h3></div>
+                  <form className="staff-action-form" onSubmit={event => {
+                    event.preventDefault()
+                    const form = event.currentTarget
+                    const values = new FormData(form)
+                    runStaffAction(() => saveMarketInstrument({
+                      symbol: String(values.get('symbol')), name: String(values.get('name')),
+                      asset_type: String(values.get('asset_type')), exchange: String(values.get('exchange')),
+                      currency: String(values.get('currency')), country_code: String(values.get('country_code')),
+                      sector: String(values.get('sector')), description: String(values.get('description')),
+                      is_active: values.get('is_active') === 'on',
+                    }), 'Market instrument saved.')
+                    form.reset()
+                  }}>
+                    <div className="staff-form-columns">
+                      <label>Ticker symbol<input name="symbol" required maxLength="24" placeholder="AAPL" /></label>
+                      <label>Instrument name<input name="name" required maxLength="160" placeholder="Apple Inc." /></label>
+                    </div>
+                    <div className="staff-form-columns">
+                      <label>Asset type<select name="asset_type" defaultValue="equity"><option value="equity">Equity</option><option value="etf">ETF</option><option value="bond">Bond</option><option value="fund">Fund</option><option value="crypto">Crypto</option><option value="index">Index</option><option value="commodity">Commodity</option></select></label>
+                      <label>Exchange<input name="exchange" maxLength="80" placeholder="NASDAQ" /></label>
+                    </div>
+                    <div className="staff-form-columns">
+                      <label>Currency<select name="currency" defaultValue="USD"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option></select></label>
+                      <label>Country code<input name="country_code" maxLength="3" placeholder="US" /></label>
+                    </div>
+                    <label>Sector<input name="sector" maxLength="100" placeholder="Technology" /></label>
+                    <label>Description<textarea name="description" rows="2" maxLength="2000" /></label>
+                    <label className="staff-checkbox-label"><input name="is_active" type="checkbox" defaultChecked /> Active in customer catalogue</label>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Saving...' : 'Save market instrument'}</button>
+                  </form>
+                  {staffWorkspace.marketInstruments?.map(instrument => <article className="support-contact-item" key={instrument.id}>
+                    <strong>{instrument.symbol} · {instrument.name}</strong>
+                    <p>{instrument.exchange || 'Exchange not set'} · {instrument.currency} · {instrument.is_active ? 'Active' : 'Hidden'}</p>
+                    <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => saveMarketInstrument({ ...instrument, is_active: !instrument.is_active }), instrument.is_active ? 'Instrument hidden from customers.' : 'Instrument activated.')}>{instrument.is_active ? 'Hide instrument' : 'Activate instrument'}</button>
+                  </article>)}
+                </div>
+
+
                 <div className="settings-group staff-admin-tools">
                   <div className="settings-group-heading"><span>PRODUCT CATALOGUE</span><h3>Create an investment product</h3></div>
                   <form className="staff-action-form" onSubmit={event => {
