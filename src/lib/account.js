@@ -75,7 +75,7 @@ export async function loadStaffWorkspace(roles = []) {
       ? supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     canSeeFinance
-      ? supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100)
+      ? supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,payout_details,status,created_at').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     canSeeFinance
       ? supabase.from('ledger_transactions').select('id,user_id,transaction_type,amount,currency,status,created_at').order('created_at', { ascending: false }).limit(100)
