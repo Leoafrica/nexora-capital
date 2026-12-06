@@ -927,35 +927,7 @@ function App() {
                 {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
               </div>
 
-              {workspace.roles.includes('admin') && <>
-                <div className="settings-group staff-admin-tools">
-                  <div className="settings-group-heading"><span>ADMINISTRATION</span><h3>Staff role management</h3></div>
-                  <p>Grant or remove staff permissions. Only administrators can change roles.</p>
-                  <form className="staff-action-form" onSubmit={event => {
-                    event.preventDefault()
-                    const values = new FormData(event.currentTarget)
-                    runStaffAction(() => setStaffRole(String(values.get('user_id')), String(values.get('role')), values.get('action') === 'grant'), 'Staff permissions updated.')
-                    event.currentTarget.reset()
-                  }}>
-                    <label>Account
-                      <select name="user_id" required defaultValue=""><option value="" disabled>Select a user</option>{staffWorkspace.staffUsers.map(user => <option key={user.user_id} value={user.user_id}>{user.email || user.full_name || user.user_id}</option>)}</select>
-                    </label>
-                    <label>Role
-                      <select name="role" defaultValue="manager"><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="password_support">Password support</option><option value="admin">Administrator</option></select>
-                    </label>
-                    <label>Action
-                      <select name="action" defaultValue="grant"><option value="grant">Grant role</option><option value="revoke">Remove role</option></select>
-                    </label>
-                    <button className="support-submit-button" type="submit" disabled={staffActionBusy || !staffWorkspace.staffUsers.length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
-                  </form>
-                  <div className="staff-record-list">
-                    {staffWorkspace.staffUsers.filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
-                      <strong>{user.email || user.full_name || 'Nexora user'}</strong>
-                      <p>{user.roles.join(' · ')}</p>
-                    </article>)}
-                  </div>
-                </div>
-
+              {workspace.roles.some(role => ['admin','manager'].includes(role)) && <>
                 <div className="settings-group staff-admin-tools">
                   <div className="settings-group-heading"><span>PRODUCT CATALOGUE</span><h3>Create an investment product</h3></div>
                   <form className="staff-action-form" onSubmit={event => {
@@ -989,6 +961,35 @@ function App() {
                       <strong>{product.name} · {product.is_published ? 'PUBLISHED' : 'DRAFT'}</strong>
                       <p>{product.category} · Minimum {formatMoney(product.minimum_amount,product.currency)} · {product.risk_level || 'Risk not set'}</p>
                       <button className="auth-text-button" type="button" disabled={staffActionBusy} onClick={() => runStaffAction(() => saveInvestmentProduct({ ...product, is_published: !product.is_published }), product.is_published ? 'Product unpublished.' : 'Product published.')}>{product.is_published ? 'Unpublish' : 'Publish'}</button>
+                    </article>)}
+                  </div>
+                </div>
+
+
+                <div className="settings-group staff-admin-tools">
+                  <div className="settings-group-heading"><span>ADMINISTRATION</span><h3>Staff role management</h3></div>
+                  <p>Grant or remove staff permissions. Only administrators can change roles.</p>
+                  <form className="staff-action-form" onSubmit={event => {
+                    event.preventDefault()
+                    const values = new FormData(event.currentTarget)
+                    runStaffAction(() => setStaffRole(String(values.get('user_id')), String(values.get('role')), values.get('action') === 'grant'), 'Staff permissions updated.')
+                    event.currentTarget.reset()
+                  }}>
+                    <label>Account
+                      <select name="user_id" required defaultValue=""><option value="" disabled>Select a user</option>{staffWorkspace.staffUsers.map(user => <option key={user.user_id} value={user.user_id}>{user.email || user.full_name || user.user_id}</option>)}</select>
+                    </label>
+                    <label>Role
+                      <select name="role" defaultValue="manager"><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="password_support">Password support</option><option value="admin">Administrator</option></select>
+                    </label>
+                    <label>Action
+                      <select name="action" defaultValue="grant"><option value="grant">Grant role</option><option value="revoke">Remove role</option></select>
+                    </label>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy || !staffWorkspace.staffUsers.length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
+                  </form>
+                  <div className="staff-record-list">
+                    {staffWorkspace.staffUsers.filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
+                      <strong>{user.email || user.full_name || 'Nexora user'}</strong>
+                      <p>{user.roles.join(' · ')}</p>
                     </article>)}
                   </div>
                 </div>
