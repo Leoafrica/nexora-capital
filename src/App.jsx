@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -41,6 +41,8 @@ function App() {
   const [staffActionMessage, setStaffActionMessage] = useState('')
   const [orderBusy, setOrderBusy] = useState(false)
   const [orderMessage, setOrderMessage] = useState('')
+  const [withdrawalBusy, setWithdrawalBusy] = useState(false)
+  const [withdrawalMessage, setWithdrawalMessage] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -887,6 +889,40 @@ function App() {
               <span>ACCOUNT SERVICES</span>
               <h3>Withdrawals</h3>
               <p>Review withdrawal requests associated with your account.</p>
+              {withdrawalMessage && <div className="auth-message" role="status">{withdrawalMessage}</div>}
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>REQUEST A PAYOUT</span><h3>Submit withdrawal request</h3></div>
+                <p>Requests are checked against your settled account balance and reviewed by the finance team.</p>
+                <form className="staff-action-form" onSubmit={async event => {
+                  event.preventDefault()
+                  const form = event.currentTarget
+                  const values = new FormData(form)
+                  setWithdrawalBusy(true)
+                  setWithdrawalMessage('')
+                  try {
+                    await submitWithdrawalRequest({
+                      amount: Number(values.get('amount')),
+                      currency: workspace.account?.account_currency || 'USD',
+                      method: String(values.get('method')),
+                      destination: String(values.get('destination') || '').trim(),
+                    })
+                    const updated = await loadCustomerWorkspace(session.user.id)
+                    setWorkspace(updated)
+                    setWithdrawalMessage('Your withdrawal request has been submitted for finance review.')
+                    form.reset()
+                  } catch (error) {
+                    setWithdrawalMessage(error.message || 'Your withdrawal request could not be submitted.')
+                  } finally {
+                    setWithdrawalBusy(false)
+                  }
+                }}>
+                  <label>Amount ({workspace.account?.account_currency || 'USD'})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
+                  <label>Payout method<select name="method" defaultValue="bank_transfer"><option value="bank_transfer">Bank transfer</option><option value="crypto_wallet">Crypto wallet</option></select></label>
+                  <label>Payout destination details<textarea name="destination" rows="4" maxLength="3500" required placeholder="Bank name, account name and account number, or wallet network and address." /></label>
+                  <button className="support-submit-button" type="submit" disabled={withdrawalBusy || workspace.account?.account_status !== 'active'}>{withdrawalBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Submit withdrawal request' : 'Account activation required'}</button>
+                </form>
+                <p className="stock-demo-note">Never enter your banking password, card PIN, OTP or wallet recovery phrase. Submitting a request does not mean a payout has been made.</p>
+              </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>WITHDRAWAL HISTORY</span><h3>Your requests</h3></div></div>
                 {workspace.withdrawals.length ? workspace.withdrawals.map(item => (
