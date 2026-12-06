@@ -63,6 +63,7 @@ export function formatMoney(amount, currency = 'USD') {
 export async function loadStaffWorkspace(roles = []) {
   const canSeeFinance = roles.some(role => ['admin', 'manager', 'cashier'].includes(role))
   const canSeeSupport = roles.some(role => ['admin', 'manager', 'password_support'].includes(role))
+  const isAdmin = roles.includes('admin')
   const requests = [
     supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
     supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100),
@@ -71,6 +72,7 @@ export async function loadStaffWorkspace(roles = []) {
     requests.push(supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100))
     requests.push(supabase.from('ledger_transactions').select('id,user_id,transaction_type,amount,currency,status,created_at').order('created_at', { ascending: false }).limit(100))
   }
+  if (isAdmin) requests.push(supabase.rpc('admin_list_users'))
   if (canSeeSupport) {
     requests.push(supabase.from('support_tickets').select('id,user_id,subject,message,status,created_at').order('created_at', { ascending: false }).limit(100))
   }
@@ -79,6 +81,34 @@ export async function loadStaffWorkspace(roles = []) {
   let index = 2
   const withdrawals = canSeeFinance ? results[index++].data || [] : []
   const transactions = canSeeFinance ? results[index++].data || [] : []
+  const staffUsers = isAdmin ? results[index++].data || [] : []
   const tickets = canSeeSupport ? results[index++].data || [] : []
-  return { customers: results[0].data || [], accounts: results[1].data || [], withdrawals, transactions, tickets }
+  return { customers: results[0].data || [], accounts: results[1].data || [], withdrawals, transactions, tickets, staffUsers }
 }
+
+export async function setStaffRole(userId, role, enabled) {
+  const { error } = await supabase.rpc('admin_set_user_role', { p_user_id: userId, p_role: role, p_enabled: enabled })
+  if (error) throw error
+}
+
+export async function setCustomerAccountStatus(userId, status) {
+  const { error } = await supabase.rpc('admin_update_account_status', { p_user_id: userId, p_status: status })
+  if (error) throw error
+}
+
+export async function reviewWithdrawal(requestId, status, note) {
+  const { error } = await supabase.rpc('staff_review_withdrawal', { p_request_id: requestId, p_status: status, p_note: note || null })
+  if (error) throw error
+}
+
+export async function updateSupportTicket(ticketId, status, note) {
+  const { error } = await supabase.rpc('staff_update_support_ticket', { p_ticket_id: ticketId, p_status: status, p_note: note || null })
+  if (error) throw error
+}
+
+export async function publishAnnouncement(title, body) {
+  const { data, error } = await supabase.rpc('admin_publish_announcement', { p_title: title, p_body: body })
+  if (error) throw error
+  return data
+}
+
