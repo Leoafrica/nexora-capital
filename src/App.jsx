@@ -1,10 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
 
 function App() {
   const [page, setPage] = useState('home')
+  const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [authMode, setAuthMode] = useState('login')
+  const [authName, setAuthName] = useState('')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
   const [active, setActive] = useState('Overview')
   const [selectedCategory, setSelectedCategory] = useState('technology')
   const [twoFactor, setTwoFactor] = useState(false)
@@ -12,16 +20,118 @@ function App() {
   const [activityNotifications, setActivityNotifications] = useState(true)
   const [mobileMenu, setMobileMenu] = useState(false)
 
+  useEffect(() => {
+    let mounted = true
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (mounted) {
+        setSession(session)
+        setAuthLoading(false)
+        if (session) setPage('dashboard')
+      }
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      if (nextSession) setPage('dashboard')
+      if (event === 'SIGNED_OUT') setPage('home')
+    })
+    return () => { mounted = false; subscription.unsubscribe() }
+  }, [])
+
+  const openAuth = (mode) => {
+    setAuthMode(mode)
+    setAuthMessage('')
+    setPage('auth')
+    setMobileMenu(false)
+    window.scrollTo(0, 0)
+  }
+
   const goDashboard = () => {
+    if (!session) { openAuth('login'); return }
     setPage('dashboard')
     setActive('Overview')
     window.scrollTo(0, 0)
   }
 
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault()
+    setAuthLoading(true)
+    setAuthMessage('')
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+          options: {
+            data: { full_name: authName.trim() },
+            emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
+          },
+        })
+        if (error) throw error
+        if (data.session) { setSession(data.session); setPage('dashboard') }
+        else setAuthMessage('Your account has been created. Check your email for the confirmation link before signing in.')
+      } else if (authMode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), {
+          redirectTo: window.location.origin + import.meta.env.BASE_URL,
+        })
+        if (error) throw error
+        setAuthMessage('If an account exists for this email, a password reset link has been sent.')
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword })
+        if (error) throw error
+        setSession(data.session)
+        setPage('dashboard')
+        setActive('Overview')
+      }
+    } catch (error) {
+      setAuthMessage(error.message || 'Authentication could not be completed. Please try again.')
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut()
+    if (error) { setAuthMessage(error.message); return }
+    setSession(null)
+    setPage('home')
+    window.scrollTo(0, 0)
+  }
+
+  const displayName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Nexora Member'
+  const initials = displayName.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()
+
   const goHome = () => {
     setPage('home')
     window.scrollTo(0, 0)
   }
+
+  if (authLoading && !session) return <div className="auth-loading"><span className="brand-icon">N</span><p>Preparing your Nexora account...</p></div>
+
+  if (page === 'auth') {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <a className="brand auth-brand" href="#home" onClick={(event) => { event.preventDefault(); goHome() }}><span className="brand-icon">N</span><span>NEXORA<small>CAPITAL & INVESTMENTS</small></span></a>
+          <span className="eyebrow">YOUR NEXORA ACCOUNT</span>
+          <h1>{authMode === 'signup' ? 'Create your account.' : authMode === 'reset' ? 'Reset your password.' : 'Welcome back.'}</h1>
+          <p className="auth-intro">{authMode === 'signup' ? 'Register with your email to access your Nexora customer portal.' : authMode === 'reset' ? 'Enter your email address and we will send a password reset link.' : 'Sign in securely to continue to your customer portal.'}</p>
+          <form className="auth-form" onSubmit={handleAuthSubmit}>
+            {authMode === 'signup' && <label>Full name<input type="text" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Your full name" required /></label>}
+            <label>Email address<input type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" required /></label>
+            {authMode !== 'reset' && <label>Password<input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
+            {authMode === 'login' && <button type="button" className="auth-text-button" onClick={() => openAuth('reset')}>Forgot password?</button>}
+            {authMessage && <div className="auth-message" role="status">{authMessage}</div>}
+            <button className="auth-submit" type="submit" disabled={authLoading}>{authLoading ? 'Please wait...' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : 'Log in securely'}</button>
+          </form>
+          <div className="auth-switch">{authMode === 'signup' ? <>Already registered? <button onClick={() => openAuth('login')}>Log in</button></> : authMode === 'reset' ? <>Remembered your password? <button onClick={() => openAuth('login')}>Back to login</button></> : <>New to Nexora? <button onClick={() => openAuth('signup')}>Create an account</button></>}</div>
+          <button className="auth-back" onClick={goHome}>← Back to website</button>
+          <p className="auth-disclaimer">The dashboard currently contains illustrative market and account information only. No deposits, withdrawals or investments are connected.</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (page === 'dashboard' && !session) { openAuth('login'); return null }
 
   if (page === 'dashboard') {
     return (
@@ -33,10 +143,10 @@ function App() {
           </a>
 
           <div className="dash-profile">
-            <div className="avatar">JD</div>
+            <div className="avatar">{initials}</div>
             <div>
-              <strong>John Doe</strong>
-              <small>Demo Account</small>
+              <strong>{displayName}</strong>
+              <small>Customer account</small>
             </div>
           </div>
 
@@ -63,8 +173,8 @@ function App() {
             </button>
           ))}
 
-          <button className="dash-link logout" onClick={goHome}>
-            ↪ <span>Back to Website</span>
+          <button className="dash-link logout" onClick={handleSignOut}>
+            ↪ <span>Sign out</span>
           </button>
         </aside>
 
@@ -75,8 +185,8 @@ function App() {
               <h2>{active}</h2>
             </div>
             <div className="dash-top-actions">
-              <span className="demo-badge">DEMO ACCOUNT</span>
-              <div className="avatar small-avatar">JD</div>
+              <span className="demo-badge">CUSTOMER ACCOUNT</span>
+              <div className="avatar small-avatar">{initials}</div>
             </div>
           </header>
 
@@ -351,22 +461,22 @@ function App() {
               <p>View your profile and account information.</p>
 
               <div className="account-profile-card">
-                <div className="account-avatar">JD</div>
+                <div className="account-avatar">{initials}</div>
                 <div>
-                  <h3>John Doe</h3>
-                  <span>Demo Customer Profile</span>
+                  <h3>{displayName}</h3>
+                  <span>Registered customer</span>
                 </div>
-                <span className="market-status">DEMO ACCOUNT</span>
+                <span className="market-status">CUSTOMER ACCOUNT</span>
               </div>
 
               <div className="account-details-grid">
                 <article className="account-detail-card">
                   <span>FULL NAME</span>
-                  <strong>John Doe</strong>
+                  <strong>{displayName}</strong>
                 </article>
                 <article className="account-detail-card">
                   <span>EMAIL ADDRESS</span>
-                  <strong>Not configured</strong>
+                  <strong>{session?.user?.email || 'Not available'}</strong>
                 </article>
                 <article className="account-detail-card">
                   <span>PHONE NUMBER</span>
@@ -374,7 +484,7 @@ function App() {
                 </article>
                 <article className="account-detail-card">
                   <span>ACCOUNT TYPE</span>
-                  <strong>Demo account</strong>
+                  <strong>Registered customer</strong>
                 </article>
               </div>
 
@@ -603,8 +713,8 @@ function App() {
           <a href="#services" onClick={() => setMobileMenu(false)}>Services</a>
         </div>
         <div className="nav-actions">
-          <button className="login" onClick={goDashboard}>Log in</button>
-          <button className="nav-button" onClick={goDashboard}>Get Started</button>
+          <button className="login" onClick={() => openAuth('login')}>Log in</button>
+          <button className="nav-button" onClick={() => openAuth('signup')}>Get Started</button>
         </div>
       </nav>
 
@@ -615,7 +725,7 @@ function App() {
             <h1>Build your future.<br /><em>Invest with purpose.</em></h1>
             <p>Discover a smarter approach to managing wealth. Explore investment opportunities, follow global markets and take control of your financial journey.</p>
             <div className="hero-buttons">
-              <button onClick={goDashboard} className="primary-button">Explore Nexora ↗</button>
+              <button onClick={() => openAuth('signup')} className="primary-button">Explore Nexora ↗</button>
               <a href="#about" className="secondary-button">Discover More</a>
             </div>
             <div className="trust-line"><span>✦</span> A modern approach to financial growth</div>
@@ -650,7 +760,7 @@ function App() {
           <div className="service-grid">
             <article className="service-card"><div className="service-icon">◈</div><h3>Investment Insights</h3><p>Explore stocks, equities and market opportunities with a clearer perspective.</p><a href="#markets">Discover more ↗</a></article>
             <article className="service-card"><div className="service-icon">⌁</div><h3>Wealth Management</h3><p>Understand your financial position and organise your long-term ambitions.</p><a href="#about">Discover more ↗</a></article>
-            <article className="service-card"><div className="service-icon">◇</div><h3>Digital Finance</h3><p>A modern account experience designed for convenient financial management.</p><button onClick={goDashboard}>Discover more ↗</button></article>
+            <article className="service-card"><div className="service-icon">◇</div><h3>Digital Finance</h3><p>A modern account experience designed for convenient financial management.</p><button onClick={() => openAuth('signup')}>Discover more ↗</button></article>
           </div>
         </section>
 
@@ -669,7 +779,7 @@ function App() {
           <span className="eyebrow">YOUR NEXT CHAPTER</span>
           <h2>Make your financial ambitions matter.</h2>
           <p>Discover the Nexora experience.</p>
-          <button onClick={goDashboard} className="primary-button">Get Started ↗</button>
+          <button onClick={() => openAuth('signup')} className="primary-button">Get Started ↗</button>
         </section>
       </main>
 
