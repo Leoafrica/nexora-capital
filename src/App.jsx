@@ -265,7 +265,7 @@ function App() {
           <h1>Verify it's you.</h1>
           <p className="auth-intro">Enter the current 6-digit code from your authenticator app to finish signing in.</p>
           <form className="auth-form" onSubmit={submitMfaChallenge}>
-            <label>Authenticator code<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
+            <label>Authenticator code<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
             {mfaError && <div className="auth-message" role="alert">{mfaError}</div>}
             <button className="auth-submit" type="submit" disabled={mfaBusy || mfaCode.length !== 6}>{mfaBusy ? 'Verifying...' : 'Verify and continue'}</button>
           </form>
@@ -670,7 +670,7 @@ function App() {
                       <code className="mfa-secret">{mfaSecret}</code>
                     </details>
                     <form className="mfa-verify-form" onSubmit={verifyAuthenticatorSetup}>
-                      <label>2. Enter the 6-digit code from your app<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
+                      <label>2. Enter the 6-digit code from your app<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
                       <button className="auth-submit" type="submit" disabled={mfaBusy || mfaCode.length !== 6}>{mfaBusy ? 'Verifying...' : 'Enable authenticator'}</button>
                     </form>
                   </div>
