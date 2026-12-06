@@ -1414,24 +1414,26 @@ function App() {
   return (
     <div className="app">
       <nav className="navbar">
-        <a className="brand" href="#">
+        <a className="brand" href="#home" onClick={() => setMobileMenu(false)} aria-label="Nexora Capital home">
           <span className="brand-icon">N</span>
           <span>NEXORA<small>CAPITAL & INVESTMENTS</small></span>
         </a>
         <button className="mobile-menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation menu" aria-expanded={mobileMenu}>☰</button>
         <div className={`nav-links ${mobileMenu ? "mobile-open" : ""}`}>
+          <a href="#home" onClick={() => setMobileMenu(false)}>Home</a>
           <a href="#about" onClick={() => setMobileMenu(false)}>About</a>
           <a href="#markets" onClick={() => setMobileMenu(false)}>Markets</a>
           <a href="#services" onClick={() => setMobileMenu(false)}>Services</a>
+          <a href="#register" onClick={() => setMobileMenu(false)}>Contact</a>
         </div>
         <div className="nav-actions">
-          <button className="login" onClick={() => openAuth('login')}>Log in</button>
-          <button className="nav-button" onClick={() => openAuth('signup')}>Get Started</button>
+          <button className="login" onClick={() => { setMobileMenu(false); openAuth('login') }}>Client Login</button>
+          <button className="nav-button" onClick={() => { setMobileMenu(false); openAuth('signup') }}>Open an Account</button>
         </div>
       </nav>
 
       <main>
-        <section className="hero">
+        <section className="hero" id="home">
           <div className="hero-content">
             <div className="eyebrow"><span></span> A NEW PERSPECTIVE ON WEALTH</div>
             <h1>Build your future.<br /><em>Invest with purpose.</em></h1>
@@ -1456,7 +1458,7 @@ function App() {
           </div>
         </section>
 
-        <section className="stats">
+        <section className="stats" id="about">
           <div><strong>Global</strong><span>Market perspective</span></div>
           <div><strong>Modern</strong><span>Financial experience</span></div>
           <div><strong>Secure</strong><span>Technology-led design</span></div>
