@@ -1675,3 +1675,247 @@ button {
   .nav-button { padding: 10px 12px; }
   .mobile-menu-button { margin-left: 10px; }
 }
+
+
+/* NEXORA BANK-INSPIRED CUSTOMER EXPERIENCE — PRESERVE NAVY & GOLD BRAND */
+.dashboard {
+  background: #f4f5f7;
+}
+.dash-sidebar {
+  background: #101f37;
+}
+.dash-main {
+  padding-top: 24px;
+}
+.dash-topbar {
+  margin-bottom: 22px;
+}
+.dash-topbar h2 {
+  font-size: 25px;
+}
+.welcome-banner {
+  min-height: 185px;
+  padding: 27px 30px;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #101f37 0%, #203653 100%);
+  box-shadow: 0 12px 28px rgba(16,31,55,.12);
+}
+.welcome-banner span { color: #d6b56e; }
+.welcome-banner h1 { font-size: clamp(22px, 2.6vw, 31px); }
+.welcome-banner p { max-width: 420px; }
+.welcome-symbol { color: rgba(214,181,110,.18); }
+.dash-stat, .dash-panel {
+  border-radius: 15px;
+  border-color: #e8eaf0;
+  box-shadow: 0 5px 18px rgba(20,35,55,.035);
+}
+.dash-stat { padding: 20px; }
+.dash-stat > span { color: #9b8055; }
+.dash-stat h2 { color: #14243d; }
+.mobile-service-grid { display: none; }
+.mobile-bottom-nav { display: none; }
+
+@media (max-width: 600px) {
+  .dashboard {
+    min-height: 100vh;
+    padding: 0 0 82px;
+    background: #f1f2f5;
+  }
+  .dash-sidebar {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    padding: 17px 18px 12px;
+    background: #f1f2f5;
+    color: #17243a;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .dash-sidebar .brand {
+    width: auto;
+    margin: 0;
+    color: #17243a;
+    font-size: 13px;
+  }
+  .dash-sidebar .brand-icon {
+    background: #101f37;
+    color: #d6b56e;
+  }
+  .dash-profile {
+    display: flex;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    gap: 8px;
+  }
+  .dash-profile strong {
+    max-width: 115px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #17243a;
+    font-size: 11px;
+  }
+  .dash-profile small { display: none; }
+  .dash-profile .avatar {
+    width: 35px;
+    height: 35px;
+    font-size: 11px;
+    background: #e7dfcf;
+    color: #17243a;
+  }
+  .dash-label, .dash-sidebar > .dash-link, .dash-sidebar > button.logout { display: none !important; }
+  .dash-main { padding: 8px 15px 20px; }
+  .dash-topbar {
+    margin: 0 0 15px;
+    align-items: center;
+  }
+  .dash-greeting {
+    font-size: 9px;
+    letter-spacing: 1.1px;
+  }
+  .dash-topbar h2 {
+    margin: 3px 0 0;
+    font-size: 21px;
+  }
+  .dash-top-actions { gap: 8px; }
+  .demo-badge {
+    padding: 7px 9px;
+    border-radius: 20px;
+    background: #eee8dc;
+    color: #82683f;
+    font-size: 8px;
+  }
+  .small-avatar { display: none; }
+  .welcome-banner {
+    min-height: 165px;
+    margin-bottom: 13px;
+    padding: 22px 20px;
+    border-radius: 19px;
+    background: linear-gradient(125deg, #101f37, #263b59);
+  }
+  .welcome-banner h1 {
+    max-width: 255px;
+    margin: 10px 0 7px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .welcome-banner p {
+    max-width: 245px;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  .welcome-symbol {
+    position: absolute;
+    right: 12px;
+    bottom: 0;
+    font-size: 100px;
+    padding: 0;
+  }
+  .dash-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+  .dash-stat {
+    min-width: 0;
+    padding: 15px 13px;
+    border-radius: 14px;
+  }
+  .dash-stat > span {
+    font-size: 8px;
+    letter-spacing: .7px;
+  }
+  .dash-stat h2 {
+    margin: 9px 0 5px;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+  .dash-stat small { font-size: 9px; line-height: 1.4; }
+  .mobile-service-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 0 0 13px;
+    padding: 14px 7px 10px;
+    background: #fff;
+    border: 1px solid #e9ebef;
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(20,35,55,.035);
+  }
+  .mobile-service-grid button {
+    min-width: 0;
+    min-height: 83px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    background: transparent;
+    color: #17243a;
+  }
+  .mobile-service-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #172943;
+    color: #d6b56e;
+    font-size: 21px;
+  }
+  .mobile-service-grid strong {
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .dash-content-grid { gap: 12px; }
+  .dash-panel {
+    padding: 15px;
+    border-radius: 15px;
+  }
+  .panel-heading h3 { font-size: 15px; }
+  .empty-chart { min-height: 150px; }
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 150;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.97);
+    border-top: 1px solid #e6e8ed;
+    box-shadow: 0 -5px 20px rgba(20,35,55,.06);
+  }
+  .mobile-bottom-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    border: 0;
+    background: transparent;
+    color: #788293;
+  }
+  .mobile-bottom-nav button span {
+    font-size: 23px;
+    line-height: 1.1;
+  }
+  .mobile-bottom-nav button small {
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .mobile-bottom-nav button.active {
+    color: #172943;
+  }
+  .mobile-bottom-nav button.active span { color: #a78343; }
+  .dash-footer { display: none; }
+}
