@@ -1590,3 +1590,36 @@ button {
 @media (max-width: 680px) {
   .staff-record { grid-template-columns: 1fr; }
 }
+
+
+/* Investment product catalogue */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.investment-product-card {
+  padding: 20px;
+  border: 1px solid #e5e9ef;
+  border-radius: 10px;
+  background: #fff;
+}
+.product-card-top,
+.product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.product-card-top { color: #69778a; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.investment-product-card h3 { margin: 16px 0 8px; color: #17243a; font-size: 19px; }
+.investment-product-card > p { min-height: 54px; color: #667386; font-size: 12px; line-height: 1.65; }
+.product-meta { padding: 10px 0; border-top: 1px solid #edf0f4; color: #6a7789; font-size: 12px; }
+.product-meta strong { color: #17243a; }
+.staff-form-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.staff-checkbox-label { display: flex !important; align-items: center; gap: 9px !important; }
+.staff-checkbox-label input { width: auto; min-height: auto; }
+@media (max-width: 520px) {
+  .staff-form-columns { grid-template-columns: 1fr; }
+}
