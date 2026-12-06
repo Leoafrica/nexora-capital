@@ -22,7 +22,9 @@ const detectSignupCountry = () => {
     'America/Sao_Paulo': 'BR',
   }
   return timezoneCountry[timezone] || ''
-}function App() {
+}
+
+function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(false)
