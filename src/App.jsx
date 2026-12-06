@@ -16,25 +16,33 @@ function App() {
   const [authMessage, setAuthMessage] = useState('')
   const [active, setActive] = useState('Overview')
   const [selectedCategory, setSelectedCategory] = useState('technology')
-  const [twoFactor, setTwoFactor] = useState(false)
+  const [mfaFactors, setMfaFactors] = useState([])
+  const [mfaFactorId, setMfaFactorId] = useState('')
+  const [mfaChallengeId, setMfaChallengeId] = useState('')
+  const [mfaCode, setMfaCode] = useState('')
+  const [mfaQr, setMfaQr] = useState('')
+  const [mfaSecret, setMfaSecret] = useState('')
+  const [mfaBusy, setMfaBusy] = useState(false)
+  const [mfaMessage, setMfaMessage] = useState('')
+  const [mfaError, setMfaError] = useState('')
   const [emailNotifications, setEmailNotifications] = useState(true)
   const [activityNotifications, setActivityNotifications] = useState(true)
   const [mobileMenu, setMobileMenu] = useState(false)
 
   useEffect(() => {
     let mounted = true
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (mounted) {
         setSession(session)
         setAuthInitializing(false)
-        if (session) setPage('dashboard')
+        if (session) await continueAfterLogin(session)
       }
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
       if (event === 'PASSWORD_RECOVERY') { setAuthMode('update'); setAuthMessage('Choose a new password for your account.'); setPage('auth') }
-      else if (nextSession) setPage('dashboard')
-      if (event === 'SIGNED_OUT') setPage('home')
+      else if (event === 'SIGNED_IN' && nextSession) continueAfterLogin(nextSession)
+      else if (event === 'SIGNED_OUT') { setPage('home'); setMfaCode(''); setMfaChallengeId('') }
     })
     return () => { mounted = false; subscription.unsubscribe() }
   }, [])
@@ -52,6 +60,112 @@ function App() {
     setPage('dashboard')
     setActive('Overview')
     window.scrollTo(0, 0)
+  }
+
+  const continueAfterLogin = async (activeSession) => {
+    try {
+      const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (error) throw error
+      if (data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') {
+        const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+        if (factorsError) throw factorsError
+        const factor = factors.totp.find(item => item.status === 'verified')
+        if (!factor) throw new Error('An authenticator is required, but no verified factor was found.')
+        const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id })
+        if (challengeError) throw challengeError
+        setMfaFactorId(factor.id)
+        setMfaChallengeId(challenge.id)
+        setMfaCode('')
+        setMfaError('')
+        setPage('mfa')
+      } else {
+        setPage('dashboard')
+        setActive('Overview')
+      }
+    } catch (error) {
+      setMfaError(error.message || 'Could not check authenticator status.')
+      setPage('mfa')
+    }
+  }
+
+  const submitMfaChallenge = async (event) => {
+    event.preventDefault()
+    if (!mfaFactorId || !mfaChallengeId || !mfaCode.trim()) return
+    setMfaBusy(true)
+    setMfaError('')
+    try {
+      const { error } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: mfaChallengeId,
+        code: mfaCode.trim(),
+      })
+      if (error) throw error
+      setMfaCode('')
+      setMfaChallengeId('')
+      setMfaError('')
+      setPage('dashboard')
+      setActive('Overview')
+    } catch (error) {
+      setMfaError(error.message || 'The authenticator code was not accepted.')
+    } finally {
+      setMfaBusy(false)
+    }
+  }
+
+  const loadMfaFactors = async () => {
+    const { data, error } = await supabase.auth.mfa.listFactors()
+    if (error) throw error
+    const factors = data.totp || []
+    setMfaFactors(factors)
+    return factors
+  }
+
+  const startAuthenticatorSetup = async () => {
+    setMfaBusy(true)
+    setMfaMessage('')
+    setMfaError('')
+    try {
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Nexora Authenticator',
+      })
+      if (error) throw error
+      setMfaFactorId(data.id)
+      setMfaQr(data.totp.qr_code)
+      setMfaSecret(data.totp.secret)
+      setMfaMessage('Scan the QR code with your authenticator app, then enter its current 6-digit code below.')
+    } catch (error) {
+      setMfaError(error.message || 'Could not start authenticator setup.')
+    } finally {
+      setMfaBusy(false)
+    }
+  }
+
+  const verifyAuthenticatorSetup = async (event) => {
+    event.preventDefault()
+    if (!mfaFactorId || !mfaCode.trim()) return
+    setMfaBusy(true)
+    setMfaError('')
+    try {
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: mfaFactorId })
+      if (challengeError) throw challengeError
+      const { error } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.id,
+        code: mfaCode.trim(),
+      })
+      if (error) throw error
+      setMfaQr('')
+      setMfaSecret('')
+      setMfaCode('')
+      setMfaFactorId('')
+      setMfaMessage('Authenticator enabled successfully. You will need a code from your authenticator app when signing in.')
+      await loadMfaFactors()
+    } catch (error) {
+      setMfaError(error.message || 'The code could not be verified. Try the latest code from your app.')
+    } finally {
+      setMfaBusy(false)
+    }
   }
 
   const handleAuthSubmit = async (event) => {
@@ -86,8 +200,7 @@ function App() {
         const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword })
         if (error) throw error
         setSession(data.session)
-        setPage('dashboard')
-        setActive('Overview')
+        await continueAfterLogin(data.session)
       }
     } catch (error) {
       setAuthMessage(error.message || 'Authentication could not be completed. Please try again.')
@@ -133,6 +246,25 @@ function App() {
           <div className="auth-switch">{authMode === 'signup' ? <>Already registered? <button onClick={() => openAuth('login')}>Log in</button></> : authMode === 'reset' ? <>Remembered your password? <button onClick={() => openAuth('login')}>Back to login</button></> : authMode === 'update' ? <>Password reset? <button onClick={goDashboard}>Return to account</button></> : <>New to Nexora? <button onClick={() => openAuth('signup')}>Create an account</button></>}</div>
           <button className="auth-back" onClick={goHome}>← Back to website</button>
           <p className="auth-disclaimer">The dashboard currently contains illustrative market and account information only. No deposits, withdrawals or investments are connected.</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (page === 'mfa') {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <a className="brand auth-brand" href="#home" onClick={(event) => { event.preventDefault(); goHome() }}><span className="brand-icon">N</span><span>NEXORA<small>CAPITAL & INVESTMENTS</small></span></a>
+          <span className="eyebrow">EXTRA ACCOUNT SECURITY</span>
+          <h1>Verify it's you.</h1>
+          <p className="auth-intro">Enter the current 6-digit code from your authenticator app to finish signing in.</p>
+          <form className="auth-form" onSubmit={submitMfaChallenge}>
+            <label>Authenticator code<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
+            {mfaError && <div className="auth-message" role="alert">{mfaError}</div>}
+            <button className="auth-submit" type="submit" disabled={mfaBusy || mfaCode.length !== 6}>{mfaBusy ? 'Verifying...' : 'Verify and continue'}</button>
+          </form>
+          <button className="auth-back" onClick={handleSignOut}>Cancel and sign out</button>
         </div>
       </div>
     )
@@ -515,18 +647,31 @@ function App() {
 
                 <div className="settings-option">
                   <div>
-                    <strong>Two-factor authentication</strong>
-                    <p>Demo preference for an additional sign-in security layer.</p>
+                    <strong>Authenticator app (TOTP)</strong>
+                    <p>Protect your account with a rotating 6-digit code from Google Authenticator, Microsoft Authenticator, Authy or another compatible app.</p>
+                    <div className="mfa-status">{mfaFactors.some(factor => factor.status === 'verified') ? 'AUTHENTICATOR ACTIVE' : 'NOT SET UP'}</div>
                   </div>
-                  <button
-                    type="button"
-                    className={`settings-toggle ${twoFactor ? 'enabled' : ''}`}
-                    aria-pressed={twoFactor}
-                    onClick={() => setTwoFactor(value => !value)}
-                  >
-                    {twoFactor ? 'ON' : 'OFF'}
+                  <button type="button" className="settings-toggle enabled" disabled={mfaBusy || mfaFactors.some(factor => factor.status === 'verified')} onClick={startAuthenticatorSetup}>
+                    {mfaFactors.some(factor => factor.status === 'verified') ? 'ACTIVE' : mfaBusy ? 'PLEASE WAIT' : 'SET UP'}
                   </button>
                 </div>
+                {mfaQr && (
+                  <div className="mfa-setup-panel">
+                    <h4>1. Scan this QR code</h4>
+                    <p>Open your authenticator app, add an account, then scan this code.</p>
+                    <img className="mfa-qr" src={mfaQr} alt="Authenticator setup QR code" />
+                    <details>
+                      <summary>Can't scan? Enter setup key manually</summary>
+                      <code className="mfa-secret">{mfaSecret}</code>
+                    </details>
+                    <form className="mfa-verify-form" onSubmit={verifyAuthenticatorSetup}>
+                      <label>2. Enter the 6-digit code from your app<input inputMode="numeric" autoComplete="one-time-code" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required /></label>
+                      <button className="auth-submit" type="submit" disabled={mfaBusy || mfaCode.length !== 6}>{mfaBusy ? 'Verifying...' : 'Enable authenticator'}</button>
+                    </form>
+                  </div>
+                )}
+                {mfaMessage && <div className="auth-message" role="status">{mfaMessage}</div>}
+                {mfaError && <div className="auth-message" role="alert">{mfaError}</div>}
 
                 <div className="settings-option">
                   <div>
@@ -599,7 +744,7 @@ function App() {
               </div>
 
               <p className="stock-demo-note">
-                These are demonstration preferences. They are not yet saved to a customer account or connected to actual security and notification services.
+                Authenticator setup is secured by Supabase Auth. Keep your authenticator app and setup key private. If you lose access to your authenticator, contact support before removing your factor.
               </p>
             </section>
           )}
