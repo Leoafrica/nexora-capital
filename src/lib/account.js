@@ -13,8 +13,9 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('investment_products').select('*').eq('is_published', true).order('created_at', { ascending: false }),
     supabase.from('investment_orders').select('*, investment_products(name)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
+    supabase.rpc('get_available_balance'),
   ])
-  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders] = requests
+  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders, balance] = requests
   for (const result of requests) if (result.error) throw result.error
   return {
     profile: profile.data,
@@ -28,6 +29,7 @@ export async function loadCustomerWorkspace(userId) {
     roles: (roles.data || []).map(item => item.role),
     products: products.data || [],
     orders: orders.data || [],
+    availableBalance: Number(balance.data || 0),
   }
 }
 
