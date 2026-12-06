@@ -7,7 +7,8 @@ import { STOCKS } from './data/stocks'
 function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
-  const [authLoading, setAuthLoading] = useState(true)
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authInitializing, setAuthInitializing] = useState(true)
   const [authMode, setAuthMode] = useState('login')
   const [authName, setAuthName] = useState('')
   const [authEmail, setAuthEmail] = useState('')
@@ -25,7 +26,7 @@ function App() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (mounted) {
         setSession(session)
-        setAuthLoading(false)
+        setAuthInitializing(false)
         if (session) setPage('dashboard')
       }
     })
@@ -105,7 +106,7 @@ function App() {
     window.scrollTo(0, 0)
   }
 
-  if (authLoading && !session) return <div className="auth-loading"><span className="brand-icon">N</span><p>Preparing your Nexora account...</p></div>
+  if (authInitializing) return <div className="auth-loading"><span className="brand-icon">N</span><p>Preparing your Nexora account...</p></div>
 
   if (page === 'auth') {
     return (
@@ -131,7 +132,7 @@ function App() {
     )
   }
 
-  if (page === 'dashboard' && !session) { openAuth('login'); return null }
+  if (page === 'dashboard' && !session) return <div className="auth-loading"><p>Your session is not active.</p><button className="auth-submit" onClick={() => openAuth('login')}>Log in</button></div>
 
   if (page === 'dashboard') {
     return (
@@ -489,7 +490,7 @@ function App() {
               </div>
 
               <p className="stock-demo-note">
-                This is a sample profile. Personal details and identity verification will be connected when customer registration is configured.
+                Your name and email are provided by your signed-in Nexora account. A phone number has not been added.
               </p>
             </section>
           )}
