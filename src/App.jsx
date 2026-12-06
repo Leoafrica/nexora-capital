@@ -32,7 +32,8 @@ function App() {
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
-      if (nextSession) setPage('dashboard')
+      if (event === 'PASSWORD_RECOVERY') { setAuthMode('update'); setAuthMessage('Choose a new password for your account.'); setPage('auth') }
+      else if (nextSession) setPage('dashboard')
       if (event === 'SIGNED_OUT') setPage('home')
     })
     return () => { mounted = false; subscription.unsubscribe() }
@@ -76,6 +77,11 @@ function App() {
         })
         if (error) throw error
         setAuthMessage('If an account exists for this email, a password reset link has been sent.')
+      } else if (authMode === 'update') {
+        const { error } = await supabase.auth.updateUser({ password: authPassword })
+        if (error) throw error
+        setAuthMessage('Your password has been updated successfully.')
+        setPage('dashboard')
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword })
         if (error) throw error
@@ -114,17 +120,17 @@ function App() {
         <div className="auth-card">
           <a className="brand auth-brand" href="#home" onClick={(event) => { event.preventDefault(); goHome() }}><span className="brand-icon">N</span><span>NEXORA<small>CAPITAL & INVESTMENTS</small></span></a>
           <span className="eyebrow">YOUR NEXORA ACCOUNT</span>
-          <h1>{authMode === 'signup' ? 'Create your account.' : authMode === 'reset' ? 'Reset your password.' : 'Welcome back.'}</h1>
-          <p className="auth-intro">{authMode === 'signup' ? 'Register with your email to access your Nexora customer portal.' : authMode === 'reset' ? 'Enter your email address and we will send a password reset link.' : 'Sign in securely to continue to your customer portal.'}</p>
+          <h1>{authMode === 'signup' ? 'Create your account.' : authMode === 'reset' ? 'Reset your password.' : authMode === 'update' ? 'Choose a new password.' : 'Welcome back.'}</h1>
+          <p className="auth-intro">{authMode === 'signup' ? 'Register with your email to access your Nexora customer portal.' : authMode === 'reset' ? 'Enter your email address and we will send a password reset link.' : authMode === 'update' ? 'Create a new password to secure your account.' : 'Sign in securely to continue to your customer portal.'}</p>
           <form className="auth-form" onSubmit={handleAuthSubmit}>
             {authMode === 'signup' && <label>Full name<input type="text" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} placeholder="Your full name" required /></label>}
-            <label>Email address<input type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" required /></label>
-            {authMode !== 'reset' && <label>Password<input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
+            {authMode !== 'update' && <label>Email address<input type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" required /></label>}
+            {authMode !== 'reset' && <label>Password<input type="password" autoComplete={authMode === 'signup' || authMode === 'update' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
             {authMode === 'login' && <button type="button" className="auth-text-button" onClick={() => openAuth('reset')}>Forgot password?</button>}
             {authMessage && <div className="auth-message" role="status">{authMessage}</div>}
-            <button className="auth-submit" type="submit" disabled={authLoading}>{authLoading ? 'Please wait...' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : 'Log in securely'}</button>
+            <button className="auth-submit" type="submit" disabled={authLoading}>{authLoading ? 'Please wait...' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : authMode === 'update' ? 'Update password' : 'Log in securely'}</button>
           </form>
-          <div className="auth-switch">{authMode === 'signup' ? <>Already registered? <button onClick={() => openAuth('login')}>Log in</button></> : authMode === 'reset' ? <>Remembered your password? <button onClick={() => openAuth('login')}>Back to login</button></> : <>New to Nexora? <button onClick={() => openAuth('signup')}>Create an account</button></>}</div>
+          <div className="auth-switch">{authMode === 'signup' ? <>Already registered? <button onClick={() => openAuth('login')}>Log in</button></> : authMode === 'reset' ? <>Remembered your password? <button onClick={() => openAuth('login')}>Back to login</button></> : authMode === 'update' ? <>Password reset? <button onClick={goDashboard}>Return to account</button></> : <>New to Nexora? <button onClick={() => openAuth('signup')}>Create an account</button></>}</div>
           <button className="auth-back" onClick={goHome}>← Back to website</button>
           <p className="auth-disclaimer">The dashboard currently contains illustrative market and account information only. No deposits, withdrawals or investments are connected.</p>
         </div>
