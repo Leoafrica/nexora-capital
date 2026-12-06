@@ -193,3 +193,20 @@ export async function submitWithdrawalRequest({ amount, currency, method, destin
   if (error) throw error
   return data
 }
+
+export async function updateCustomerProfile({ userId, fullName, phone, countryCode }) {
+  const { error } = await supabase.from('profiles').update({
+    full_name: fullName.trim(),
+    phone: phone.trim() || null,
+    country_code: countryCode.trim().toUpperCase() || null,
+    updated_at: new Date().toISOString(),
+  }).eq('user_id', userId)
+  if (error) throw error
+  const { error: authError } = await supabase.auth.updateUser({ data: { full_name: fullName.trim() } })
+  if (authError) throw authError
+}
+
+export async function changeCustomerPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}
