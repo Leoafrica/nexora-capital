@@ -66,7 +66,9 @@ export async function loadStaffWorkspace(roles = []) {
   const isAdmin = roles.includes('admin')
   const requests = [
     supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
-    supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100),
+    canSeeFinance
+      ? supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
   ]
   if (canSeeFinance) {
     requests.push(supabase.from('withdrawal_requests').select('id,user_id,amount,currency,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100))
