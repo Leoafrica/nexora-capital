@@ -14,8 +14,10 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('investment_products').select('*').eq('is_published', true).order('created_at', { ascending: false }),
     supabase.from('investment_orders').select('*, investment_products(name)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
     supabase.rpc('get_available_balance'),
+    supabase.from('market_instruments').select('*, market_quotes(price,change_percent,as_of,source,is_delayed)').eq('is_active', true).order('symbol'),
+    supabase.from('watchlists').select('*, market_instruments(name,symbol,exchange,currency)').eq('user_id', userId).order('created_at', { ascending: false }),
   ])
-  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders, balance] = requests
+  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders, balance, instruments, watchlist] = requests
   for (const result of requests) if (result.error) throw result.error
   return {
     profile: profile.data,
@@ -30,6 +32,8 @@ export async function loadCustomerWorkspace(userId) {
     products: products.data || [],
     orders: orders.data || [],
     availableBalance: Number(balance.data || 0),
+    instruments: instruments.data || [],
+    watchlist: watchlist.data || [],
   }
 }
 
@@ -93,6 +97,7 @@ export async function loadStaffWorkspace(roles = []) {
       ? supabase.from('investment_orders').select('id,user_id,product_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name)').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     canSeeSupport ? supabase.rpc('staff_list_customer_contacts') : Promise.resolve({ data: [], error: null }),
+    canManageProducts ? supabase.from('market_instruments').select('*').order('symbol').limit(200) : Promise.resolve({ data: [], error: null }),
   ])
   for (const result of results) if (result.error) throw result.error
   return {
@@ -105,6 +110,7 @@ export async function loadStaffWorkspace(roles = []) {
     products: results[6].data || [],
     orders: results[7].data || [],
     contacts: results[8].data || [],
+    marketInstruments: results[9].data || [],
   }
 }
 
@@ -210,5 +216,32 @@ export async function updateCustomerProfile({ userId, fullName, phone, countryCo
 
 export async function changeCustomerPassword(password) {
   const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}
+
+export async function saveMarketInstrument(instrument) {
+  const { data, error } = await supabase.rpc('admin_save_market_instrument', {
+    p_id: instrument.id || null,
+    p_symbol: instrument.symbol,
+    p_name: instrument.name,
+    p_asset_type: instrument.asset_type,
+    p_exchange: instrument.exchange || '',
+    p_currency: instrument.currency,
+    p_country_code: instrument.country_code || '',
+    p_sector: instrument.sector || '',
+    p_description: instrument.description || '',
+    p_is_active: Boolean(instrument.is_active),
+  })
+  if (error) throw error
+  return data
+}
+
+export async function addToWatchlist(userId, instrumentId) {
+  const { error } = await supabase.from('watchlists').insert({ user_id: userId, instrument_id: instrumentId })
+  if (error) throw error
+}
+
+export async function removeFromWatchlist(watchlistId) {
+  const { error } = await supabase.from('watchlists').delete().eq('id', watchlistId)
   if (error) throw error
 }
