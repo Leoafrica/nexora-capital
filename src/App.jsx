@@ -355,6 +355,9 @@ function App() {
             </div>
           </header>
 
+          {workspaceError && <div className="auth-message" role="alert">{workspaceError}</div>}
+          {workspaceLoading && <div className="auth-message" role="status">Refreshing your account records...</div>}
+
           {active === 'Overview' && (
             <>
               <section className="welcome-banner">
@@ -867,6 +870,16 @@ function App() {
                     <p>Response times will be announced when support services launch.</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
+                {workspace.tickets.length ? workspace.tickets.map(ticket => (
+                  <article className="support-contact-item" key={ticket.id}>
+                    <strong>{ticket.subject} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
+                    <p>{ticket.message}</p>
+                  </article>
+                )) : <p className="settings-privacy-note">Your support requests will appear here after submission.</p>}
               </div>
 
               <div className="settings-group support-form-card">
