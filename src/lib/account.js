@@ -68,6 +68,7 @@ export async function loadStaffWorkspace(roles = []) {
   const canSeeFinance = roles.some(role => ['admin', 'manager', 'cashier'].includes(role))
   const canSeeSupport = roles.some(role => ['admin', 'manager', 'password_support'].includes(role))
   const isAdmin = roles.includes('admin')
+  const canManageProducts = roles.some(role => ['admin','manager'].includes(role))
   const results = await Promise.all([
     supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
     canSeeFinance
@@ -83,6 +84,9 @@ export async function loadStaffWorkspace(roles = []) {
       ? supabase.from('support_tickets').select('id,user_id,subject,message,status,created_at').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     isAdmin ? supabase.rpc('admin_list_users') : Promise.resolve({ data: [], error: null }),
+    canManageProducts
+      ? supabase.from('investment_products').select('*').order('created_at', { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
     canSeeFinance
       ? supabase.from('investment_orders').select('id,user_id,product_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name)').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
@@ -95,7 +99,8 @@ export async function loadStaffWorkspace(roles = []) {
     transactions: results[3].data || [],
     tickets: results[4].data || [],
     staffUsers: results[5].data || [],
-    orders: results[6].data || [],
+    products: results[6].data || [],
+    orders: results[7].data || [],
   }
 }
 
