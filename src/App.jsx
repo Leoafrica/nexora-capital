@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 function App() {
   const [page, setPage] = useState('home')
@@ -43,6 +43,10 @@ function App() {
   const [orderMessage, setOrderMessage] = useState('')
   const [withdrawalBusy, setWithdrawalBusy] = useState(false)
   const [withdrawalMessage, setWithdrawalMessage] = useState('')
+  const [profileBusy, setProfileBusy] = useState(false)
+  const [profileMessage, setProfileMessage] = useState('')
+  const [passwordBusy, setPasswordBusy] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
 
   useEffect(() => {
     let mounted = true
@@ -762,9 +766,28 @@ function App() {
                 </article>
               </div>
 
-              <p className="stock-demo-note">
-                Your name and email are provided by your signed-in Nexora account. A phone number has not been added.
-              </p>
+              {profileMessage && <div className="auth-message" role="status">{profileMessage}</div>}
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>PERSONAL DETAILS</span><h3>Update your profile</h3></div>
+                <form className="staff-action-form" onSubmit={async event => {
+                  event.preventDefault()
+                  const values = new FormData(event.currentTarget)
+                  setProfileBusy(true)
+                  setProfileMessage('')
+                  try {
+                    await updateCustomerProfile({ userId: session.user.id, fullName: String(values.get('full_name')), phone: String(values.get('phone') || ''), countryCode: String(values.get('country_code') || '') })
+                    setWorkspace(await loadCustomerWorkspace(session.user.id))
+                    setProfileMessage('Your profile has been updated.')
+                  } catch (error) { setProfileMessage(error.message || 'Your profile could not be updated.') }
+                  finally { setProfileBusy(false) }
+                }}>
+                  <label>Full name<input name="full_name" required maxLength="120" defaultValue={workspace.profile?.full_name || displayName} /></label>
+                  <label>Phone number<input name="phone" maxLength="40" defaultValue={workspace.profile?.phone || ''} placeholder="Phone number" /></label>
+                  <label>Country code<input name="country_code" maxLength="3" defaultValue={workspace.profile?.country_code || ''} placeholder="NG" /></label>
+                  <button className="support-submit-button" type="submit" disabled={profileBusy}>{profileBusy ? 'Saving...' : 'Save profile'}</button>
+                </form>
+              </div>
+              <p className="stock-demo-note">Your email address is managed by secure sign-in settings. Profile changes are saved to your Nexora account.</p>
             </section>
           )}
 
@@ -811,10 +834,27 @@ function App() {
                 <div className="settings-option">
                   <div>
                     <strong>Password management</strong>
-                    <p>Password changes will be available after secure account sign-in is connected.</p>
+                    <p>Change your password while signed in. Use at least 8 characters.</p>
                   </div>
-                  <span className="settings-status">NOT CONFIGURED</span>
+                  <span className="settings-status">AVAILABLE</span>
                 </div>
+                {passwordMessage && <div className="auth-message" role="status">{passwordMessage}</div>}
+                <form className="staff-action-form" onSubmit={async event => {
+                  event.preventDefault()
+                  const form = event.currentTarget
+                  const values = new FormData(form)
+                  setPasswordBusy(true)
+                  setPasswordMessage('')
+                  try {
+                    await changeCustomerPassword(String(values.get('new_password')))
+                    form.reset()
+                    setPasswordMessage('Your password has been updated.')
+                  } catch (error) { setPasswordMessage(error.message || 'Your password could not be updated.') }
+                  finally { setPasswordBusy(false) }
+                }}>
+                  <label>New password<input name="new_password" type="password" minLength="8" autoComplete="new-password" required placeholder="At least 8 characters" /></label>
+                  <button className="support-submit-button" type="submit" disabled={passwordBusy}>{passwordBusy ? 'Updating...' : 'Update password'}</button>
+                </form>
               </div>
 
               <div className="settings-group">
