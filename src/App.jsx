@@ -328,7 +328,7 @@ function App() {
           ))}
 
           <span className="dash-label">ACCOUNT</span>
-          {['My Account', 'Settings', 'Support', ...(workspace.roles.some(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role)) ? ['Staff Workspace'] : [])].map(item => (
+          {['My Account', 'Settings', 'Support'].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
@@ -772,6 +772,40 @@ function App() {
               <p className="stock-demo-note">
                 Authenticator setup is secured by Supabase Auth. Keep your authenticator app and setup key private. If you lose access to your authenticator, contact support before removing your factor.
               </p>
+            </section>
+          )}
+
+          {active === 'Withdrawals' && (
+            <section className="dash-panel inner-page">
+              <span>ACCOUNT SERVICES</span>
+              <h3>Withdrawals</h3>
+              <p>Review withdrawal requests associated with your account.</p>
+              <div className="transaction-history-panel">
+                <div className="transaction-history-heading"><div><span>WITHDRAWAL HISTORY</span><h3>Your requests</h3></div></div>
+                {workspace.withdrawals.length ? workspace.withdrawals.map(item => (
+                  <div className="support-contact-item" key={item.id}>
+                    <strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_', ' ').toUpperCase()}</strong>
+                    <p>{item.payout_method} · {new Date(item.created_at).toLocaleString()}</p>
+                  </div>
+                )) : <div className="empty-activity">You have no withdrawal requests yet.</div>}
+              </div>
+              <p className="stock-demo-note">Withdrawal processing will be enabled after a verified payment and settlement provider is connected. No payout can be made from this page yet.</p>
+            </section>
+          )}
+
+          {active === 'Notifications' && (
+            <section className="dash-panel inner-page">
+              <span>YOUR UPDATES</span>
+              <h3>Notifications</h3>
+              <p>Account alerts and Nexora announcements.</p>
+              {[...workspace.notifications.map(item => ({ ...item, kind: 'notification' })), ...workspace.announcements.map(item => ({ ...item, kind: 'announcement' }))].sort((a,b) => new Date(b.created_at || b.published_at) - new Date(a.created_at || a.published_at)).map(item => (
+                <article className="support-contact-item" key={item.id}>
+                  <strong>{item.title}</strong>
+                  <p>{item.body}</p>
+                  <small>{new Date(item.created_at || item.published_at).toLocaleString()}</small>
+                </article>
+              ))}
+              {!workspace.notifications.length && !workspace.announcements.length && <div className="empty-activity">You're all caught up. New account updates will appear here.</div>}
             </section>
           )}
 
