@@ -964,8 +964,8 @@ function App() {
                   <strong>{workspace.profile?.phone || 'Not configured'}</strong>
                 </article>
                 <article className="account-detail-card">
-                  <span>ACCOUNT TYPE</span>
-                  <strong>{workspace.account?.account_status || 'Pending activation'}</strong>
+                  <span>ACCOUNT TIER</span>
+                  <strong>{(workspace.profile?.account_tier || 'tier_1').replace('_', ' ').toUpperCase()}</strong>
                 </article>
               </div>
 
@@ -1481,7 +1481,7 @@ function App() {
                   const account = staffWorkspace.accounts.find(item => item.user_id === customer.user_id)
                   return <article className="support-contact-item" key={customer.user_id}>
                     <strong>{customer.full_name || 'Nexora customer'}</strong>
-                    <p>{account?.account_reference || 'Account reference pending'} · {account?.account_status || 'Status pending'}</p>
+                    <p>{account?.account_reference || 'Account reference pending'} · {account?.account_status || 'Status pending'} · {(customer.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</p>
                     <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
                     {staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
                     {workspace.roles.includes('password_support') && staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
