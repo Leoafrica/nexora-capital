@@ -2284,3 +2284,31 @@ button {
 .record-details .record-pending-status{color:#9a742f}
 .record-details .record-complete-status{color:#25815b}
 @media(max-width:520px){.account-record summary{gap:9px;padding:13px 11px}.record-brand-mark,.record-type-mark{width:36px;height:36px;flex-basis:36px}.record-main-copy strong{font-size:12px}.record-main-copy small{font-size:10px;max-width:145px}.record-amount{font-size:12px}.record-details{padding:14px 12px;gap:12px}.record-chevron{font-size:18px}}
+
+/* RECEIPT-STYLE ACCOUNT RECORD DETAILS */
+.receipt-wrap{padding:18px;background:#f4f6f9;border-top:1px solid #e9edf3}
+.receipt-paper{position:relative;max-width:490px;margin:0 auto;padding:23px 22px 18px;background:#fff;border:1px solid #e4e8ee;border-radius:5px;box-shadow:0 8px 24px rgba(22,39,62,.07);color:#25344b}
+.receipt-company{display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:18px}
+.receipt-logo{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f5eddd;border:1px solid #e6d6b5;color:#967233;font-weight:850;font-size:20px}
+.receipt-company>div{display:flex;flex-direction:column;gap:2px}
+.receipt-company>div strong{font-size:15px;letter-spacing:2px;color:#1e2d45}
+.receipt-company>div small{font-size:9px;letter-spacing:1.4px;color:#8c754a}
+.receipt-heading{text-align:center;display:flex;flex-direction:column;gap:4px;padding:13px 0;border-top:1px dashed #d9dee6;border-bottom:1px dashed #d9dee6}
+.receipt-heading strong{font-size:12px;letter-spacing:1.1px;color:#263650}
+.receipt-heading small,.receipt-amount>small{font-size:9px;letter-spacing:1px;color:#8b95a4}
+.receipt-amount{display:flex;flex-direction:column;align-items:center;gap:5px;padding:19px 0 17px}
+.receipt-amount>strong{font-size:29px;line-height:1.15;letter-spacing:-.7px;color:#1d2e48}
+.receipt-status{display:inline-flex;padding:5px 10px;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:.7px}
+.receipt-status.pending{background:#fbf3e3;color:#98712f}
+.receipt-status.complete{background:#e9f6ef;color:#287b56}
+.receipt-rule{border-top:1px dashed #d5dbe4;margin:5px 0 12px}
+.receipt-line{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:7px 0}
+.receipt-line>span{font-size:11px;color:#8993a1;flex:0 0 38%}
+.receipt-line>strong{font-size:11px;color:#34435a;text-align:right;overflow-wrap:anywhere}
+.receipt-pending-text{color:#9a742f!important}
+.receipt-complete-text{color:#287b56!important}
+.receipt-note{padding:9px 0 4px}
+.receipt-note>strong{font-size:10px;text-transform:uppercase;letter-spacing:.55px;color:#6e7b8e}
+.receipt-note p{font-size:11px;line-height:1.6;color:#566477;margin:5px 0 0}
+.receipt-footer{margin-top:16px;padding-top:12px;border-top:1px dashed #d5dbe4;text-align:center;font-size:8px;letter-spacing:1.2px;color:#a0a8b3;font-weight:750}
+@media(max-width:520px){.receipt-wrap{padding:12px 9px}.receipt-paper{padding:19px 15px 15px}.receipt-amount>strong{font-size:26px}.receipt-line{gap:9px}.receipt-line>span{flex-basis:34%}.receipt-line>strong{font-size:10px}}
