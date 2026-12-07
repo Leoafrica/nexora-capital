@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { submitCustomerTierDetails, reviewCustomerTier3, loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, creditCustomerAccount, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { submitCustomerTierDetails, reviewCustomerTier3, loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, creditCustomerAccount, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, uploadCustomerProfilePhoto, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 const signupCountries = [
   { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },
@@ -70,6 +70,8 @@ function App() {
   const [balanceVisible, setBalanceVisible] = useState(false)
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoMessage, setPhotoMessage] = useState('')
   const [tierMessage, setTierMessage] = useState('')
   const [tierBusy, setTierBusy] = useState(false)
   const [passwordBusy, setPasswordBusy] = useState(false)
@@ -285,6 +287,7 @@ function App() {
 
   const displayName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Nexora Member'
   const initials = displayName.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()
+  const profileAvatarUrl = workspace.profile?.avatar_path ? supabase.storage.from('profile-photos').getPublicUrl(workspace.profile.avatar_path).data.publicUrl : ''
   const completedTotal = (types) => workspace.transactions.filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
   const accountCurrency = workspace.account?.account_currency || 'USD'
 
@@ -411,7 +414,7 @@ function App() {
           </a>
 
           <div className="dash-profile">
-            <div className="avatar">{initials}</div>
+            <div className="avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
             <div>
               <strong>{displayName}</strong>
               <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
@@ -471,7 +474,7 @@ function App() {
                 {workspace.notifications.filter(item => !item.read_at).length > 0 && <i>{workspace.notifications.filter(item => !item.read_at).length > 9 ? '9+' : workspace.notifications.filter(item => !item.read_at).length}</i>}
               </button>
               <span className="demo-badge">{workspace.account?.account_status?.toUpperCase() || 'ACCOUNT SETUP'}</span>
-              <div className="avatar small-avatar">{initials}</div>
+              <div className="avatar small-avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
             </div>
           </header>
 
@@ -961,7 +964,26 @@ function App() {
           {active === 'My Account' && (
             <section className="me-page">
               <div className="me-profile-header">
-                <div className="me-avatar">{initials}</div>
+                <label className="me-avatar me-avatar-upload" title="Change profile photo">
+                  {profileAvatarUrl ? <img src={profileAvatarUrl} alt="Your profile" /> : initials}
+                  <span aria-hidden="true">✎</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile photo" onChange={async event => {
+                    const file = event.target.files?.[0]
+                    if (!file) return
+                    setPhotoBusy(true)
+                    setPhotoMessage('')
+                    try {
+                      await uploadCustomerProfilePhoto({ userId: session.user.id, file, previousPath: workspace.profile?.avatar_path })
+                      setWorkspace(await loadCustomerWorkspace(session.user.id))
+                      setPhotoMessage('Profile photo updated.')
+                    } catch (error) {
+                      setPhotoMessage(error.message || 'Your profile photo could not be updated.')
+                    } finally {
+                      setPhotoBusy(false)
+                      event.target.value = ''
+                    }
+                  }} disabled={photoBusy} />
+                </label>
                 <div className="me-profile-copy">
                   <strong>{displayName}</strong>
                   <span className="me-tier-badge">{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</span>
@@ -971,6 +993,8 @@ function App() {
                   <button type="button" aria-label="Settings" onClick={() => setActive('Settings')}>⚙</button>
                 </div>
               </div>
+
+              {(photoBusy || photoMessage) && <div className="auth-message" role="status">{photoBusy ? 'Uploading profile photo...' : photoMessage}</div>}
 
               <div className="me-balance-card">
                 <div><span>Total Balance</span><button type="button" className="me-eye-button" aria-label={balanceVisible ? 'Hide balance' : 'Show balance'} onClick={() => setBalanceVisible(value => !value)}>{balanceVisible ? '◉' : '◉̸'}</button></div>
@@ -1008,7 +1032,7 @@ function App() {
               <p>View and update your account details.</p>
 
               <div className="account-profile-card">
-                <div className="account-avatar">{initials}</div>
+                <div className="account-avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
                 <div>
                   <h3>{displayName}</h3>
                   <span>Registered customer</span>
