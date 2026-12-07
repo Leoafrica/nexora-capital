@@ -2095,3 +2095,13 @@ button {
   .deposit-method-grid { grid-template-columns:1fr; gap:8px; }
   .deposit-method-card { padding:12px; }
 }
+
+.tier-verification-panel{background:linear-gradient(135deg,#101f3b,#182c50);border:1px solid rgba(201,164,91,.3);border-radius:16px;padding:20px;margin:22px 0;color:#fff}
+.tier-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.tier-heading span{font-size:10px;letter-spacing:1.5px;color:#d4b36f}.tier-heading h3{margin:5px 0 0;color:#fff}
+.tier-pill{border:1px solid #d4b36f;border-radius:30px;padding:8px 12px;color:#f0d18b;font-size:11px;white-space:nowrap}
+.tier-progress-track{height:6px;background:rgba(255,255,255,.15);border-radius:10px;margin:20px 0 10px;overflow:hidden}.tier-progress-fill{display:block;height:100%;background:#d4b36f;border-radius:10px;width:33%}.tier-progress-fill.tier_2{width:66%}.tier-progress-fill.tier_3{width:100%}
+.tier-steps{display:flex;justify-content:space-between;color:#c5cbd5;font-size:11px}.tier-steps .current,.tier-steps .complete{color:#f0d18b;font-weight:700}
+.tier-verification-panel p{color:#e0e5ed;font-size:13px;line-height:1.5;margin:14px 0 0}.tier-review-note{display:block;color:#f0d18b;margin-top:8px}
+.tier-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tier-admin-review{background:#f7f4ed;border:1px solid #e4d5b7;border-radius:12px;padding:14px;margin:12px 0}.tier-admin-review>strong{display:block;margin-bottom:10px;color:#253653}.tier-document-links{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}.tier-document-links a{color:#8a6828;font-weight:700;font-size:13px}
+@media(max-width:600px){.tier-upload-grid{grid-template-columns:1fr}.tier-verification-panel{padding:16px}}
