@@ -957,13 +957,25 @@ function App() {
                       <span className="record-amount bonus-amount">+{formatMoney(100, 'USD')}<small>Pending</small></span>
                       <span className="record-chevron" aria-hidden="true">⌄</span>
                     </summary>
-                    <div className="record-details">
-                      <div><small>Company</small><strong>Nexora Capital & Investments</strong></div>
-                      <div><small>Record type</small><strong>Tier 1 welcome bonus</strong></div>
-                      <div><small>Bonus amount</small><strong>{formatMoney(100, 'USD')}</strong></div>
-                      <div><small>Status</small><strong className="record-pending-status">Pending · Awaiting qualifying deposit</strong></div>
-                      <div className="record-detail-wide"><small>Qualification</small><strong>A qualifying deposit of at least $100 is required.</strong></div>
-                      <div className="record-detail-wide"><small>Balance impact</small><strong>This is a pending offer and has not been credited to your account balance.</strong></div>
+                    <div className="receipt-wrap">
+                      <div className="receipt-paper">
+                        <div className="receipt-company">
+                          <span className="receipt-logo">N</span>
+                          <div><strong>NEXORA</strong><small>CAPITAL & INVESTMENTS</small></div>
+                        </div>
+                        <div className="receipt-heading"><strong>BONUS OFFER RECEIPT</strong><small>OFFICIAL ACCOUNT RECORD</small></div>
+                        <div className="receipt-amount"><small>OFFER VALUE</small><strong>{formatMoney(100, 'USD')}</strong><span className="receipt-status pending">PENDING</span></div>
+                        <div className="receipt-rule"></div>
+                        <div className="receipt-line"><span>Company</span><strong>Nexora Capital & Investments</strong></div>
+                        <div className="receipt-line"><span>Offer</span><strong>Tier 1 Welcome Bonus</strong></div>
+                        <div className="receipt-line"><span>Offer ID</span><strong>NEX-BONUS-T1</strong></div>
+                        <div className="receipt-line"><span>Record date</span><strong>{new Date().toLocaleDateString()}</strong></div>
+                        <div className="receipt-line"><span>Status</span><strong className="receipt-pending-text">Awaiting qualifying deposit</strong></div>
+                        <div className="receipt-rule"></div>
+                        <div className="receipt-note"><strong>Qualification requirement</strong><p>A qualifying deposit of at least $100 is required before this offer can be reviewed for crediting.</p></div>
+                        <div className="receipt-note"><strong>Account balance notice</strong><p>This is a pending promotional offer only. It is not a completed payment, cash balance or credited reward.</p></div>
+                        <div className="receipt-footer">KEEP THIS RECORD FOR YOUR REFERENCE</div>
+                      </div>
                     </div>
                   </details>
                 )}
@@ -975,13 +987,25 @@ function App() {
                       <span className="record-amount">{formatMoney(item.amount,item.currency)}<small className={item.status === 'completed' ? 'record-complete-status' : 'record-pending-status'}>{item.status.replaceAll('_',' ')}</small></span>
                       <span className="record-chevron" aria-hidden="true">⌄</span>
                     </summary>
-                    <div className="record-details">
-                      <div><small>Transaction type</small><strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()}</strong></div>
-                      <div><small>Amount</small><strong>{formatMoney(item.amount,item.currency)}</strong></div>
-                      <div><small>Status</small><strong className={item.status === 'completed' ? 'record-complete-status' : 'record-pending-status'}>{item.status.replaceAll('_',' ').toUpperCase()}</strong></div>
-                      <div><small>Date</small><strong>{new Date(item.created_at).toLocaleString()}</strong></div>
-                      <div className="record-detail-wide"><small>Description</small><strong>{item.description || 'No additional description provided.'}</strong></div>
-                      {item.reference && <div className="record-detail-wide"><small>Reference</small><strong>{item.reference}</strong></div>}
+                    <div className="receipt-wrap">
+                      <div className="receipt-paper">
+                        <div className="receipt-company">
+                          <span className="receipt-logo">N</span>
+                          <div><strong>NEXORA</strong><small>CAPITAL & INVESTMENTS</small></div>
+                        </div>
+                        <div className="receipt-heading"><strong>ACCOUNT ACTIVITY RECORD</strong><small>TRANSACTION DETAILS</small></div>
+                        <div className="receipt-amount"><small>{item.transaction_type.replaceAll('_',' ').toUpperCase()}</small><strong>{formatMoney(item.amount,item.currency)}</strong><span className={`receipt-status ${item.status === 'completed' ? 'complete' : 'pending'}`}>{item.status.replaceAll('_',' ').toUpperCase()}</span></div>
+                        <div className="receipt-rule"></div>
+                        <div className="receipt-line"><span>Company</span><strong>Nexora Capital & Investments</strong></div>
+                        <div className="receipt-line"><span>Record ID</span><strong>{item.reference || `NX-${String(item.id).slice(-10).toUpperCase()}`}</strong></div>
+                        <div className="receipt-line"><span>Transaction type</span><strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()}</strong></div>
+                        <div className="receipt-line"><span>Amount</span><strong>{formatMoney(item.amount,item.currency)}</strong></div>
+                        <div className="receipt-line"><span>Date & time</span><strong>{new Date(item.created_at).toLocaleString()}</strong></div>
+                        <div className="receipt-line"><span>Status</span><strong className={item.status === 'completed' ? 'receipt-complete-text' : 'receipt-pending-text'}>{item.status.replaceAll('_',' ').toUpperCase()}</strong></div>
+                        <div className="receipt-rule"></div>
+                        <div className="receipt-note"><strong>Description</strong><p>{item.description || 'No additional description provided.'}</p></div>
+                        <div className="receipt-footer">KEEP THIS RECORD FOR YOUR REFERENCE</div>
+                      </div>
                     </div>
                   </details>
                 )) : <div className="empty-activity">{workspaceLoading ? 'Loading transaction history...' : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}</div>}
