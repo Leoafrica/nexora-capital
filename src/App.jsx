@@ -934,6 +934,12 @@ function App() {
                   <span className="market-status">SETUP IN PROGRESS ACCOUNT</span>
                 </div>
 
+                {(workspace.profile?.account_tier || 'tier_1') === 'tier_1' && (
+                  <article className="support-contact-item pending-bonus-history">
+                    <strong>PENDING BONUS · {formatMoney(100, 'USD')} · AWAITING DEPOSIT</strong>
+                    <p>Tier 1 welcome bonus. Awaiting a qualifying deposit of at least $100. This bonus has not been credited to your available balance.</p>
+                  </article>
+                )}
                 {workspace.transactions.length ? workspace.transactions.map(item => <article className="support-contact-item" key={item.id}>
                   <strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()} · {formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
                   <p>{item.description || item.reference || 'Account transaction'} · {new Date(item.created_at).toLocaleString()}</p>
