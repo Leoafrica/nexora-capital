@@ -897,7 +897,7 @@ function App() {
                     </div>
 
                     <p className="stock-demo-note">
-                      Company listings are being configured. Prices, availability and trading are not connected yet.
+                      Browse the sector directory above. Verified quotes appear in the connected instruments list when the market-data provider returns them. Company listings are for reference and do not represent an executed trade.
                     </p>
                   </div>
                 </section>
