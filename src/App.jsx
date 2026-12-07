@@ -661,9 +661,8 @@ function App() {
     return (
       <div className="dashboard">
         <aside className="dash-sidebar">
-          <a className="brand" href="#" onClick={goHome}>
-            <span className="brand-icon">N</span>
-            <span>NEXORA<small>CAPITAL & INVESTMENTS</small></span>
+          <a className="brand dashboard-brand" href="#" onClick={goHome} aria-label="Nexora Capital & Investments home">
+            <img className="brand-full-logo" src="/logo.svg" alt="Nexora Capital & Investments" />
           </a>
 
           <div className="dash-profile">
