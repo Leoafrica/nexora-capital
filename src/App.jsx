@@ -128,7 +128,6 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([{ role: 'assistant', text: 'Hello! I am Nexora’s automated support guide. Ask me how to use deposits, withdrawals, investments, your account or other website features.' }])
   const [sending, setSending] = useState(false)
-  const [lastAnswer, setLastAnswer] = useState('')
   const answerFor = (value) => {
     const q = value.toLowerCase()
     if (/deposit|fund|pay in|add money|payment/.test(q)) return 'To deposit: 1) Open Deposits in your account. 2) Enter the amount and choose a payment method. 3) Submit the request. 4) Wait for staff to send available payment details. 5) Transfer using those details and submit your payment reference before the instructions expire. Staff must verify the payment before your account is credited.'
@@ -136,38 +135,36 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
     if (/invest|investment|plan|bitcoin|gold|real estate|equity/.test(q)) return 'Open Invest to review the available investment plans, select one, enter your intended amount and choose a duration of at least 12 months. The current minimum request is USD 100. Your request is sent to the Nexora team for review. A request or approval does not itself execute a trade or guarantee returns.'
     if (/register|sign ?up|login|log in|account|approval|activate/.test(q)) return 'Create your customer account using the registration form, then sign in. New accounts may show Pending until an administrator reviews and activates them. If you cannot access an already registered account, use the password reset option on the sign-in screen.'
     if (/portfolio|holding|market|stock|price|quote|balance/.test(q)) return 'Open My Portfolio to review your account information and portfolio records. Open Stock Markets to browse available instruments and displayed market quotes. Some market prices may be delayed or unavailable. Contact staff if a displayed account record looks incorrect.'
-    if (/ticket|support|staff|human|agent|complaint/.test(q)) return 'You can send a message here and I will create a support ticket with a unique Support ID. Staff can then review your request and follow up. Keep your Support ID for reference.'
+    if (/ticket|support|staff|human|agent|complaint/.test(q)) return 'Your message has been forwarded to the Nexora support team. A staff member can review it and follow up using the Support ID shown below.'
     if (/password|otp|security|scam|fraud/.test(q)) return 'Never share your password, one-time passcode (OTP), full card details or account recovery codes with anyone, including someone claiming to be support. Nexora support does not need your password or OTP to investigate a request.'
-    return 'I do not have a verified answer for that question yet. Send the details in this chat and I will create a support ticket so the Nexora team can follow up. Please do not include passwords or OTPs.'
+    return 'I do not have a verified answer for that question yet. A member of the Nexora team will review your message and follow up. Please do not include passwords or OTPs.'
   }
   async function send(event) {
     event.preventDefault()
     const text = question.trim()
     if (!text || sending) return
     const answer = answerFor(text)
-    setMessages(current => [...current, { role: 'customer', text }, { role: 'assistant', text: answer }])
-    setLastAnswer(text)
-    setQuestion('')
-  }
-  async function createTicket() {
-    if (!lastAnswer || sending) return
     setSending(true)
+    setQuestion('')
+    setMessages(current => [...current, { role: 'customer', text }])
     try {
-      const ticket = await submitSupportTicket({ userId, subject: 'Support assistant enquiry', message: lastAnswer })
-      setMessages(current => [...current, { role: 'assistant', text: 'Your request has been sent to the Nexora support team. Your Support ID is ' + (ticket.ticket_number || ticket.id) + '. You can track it in Support history.' }])
-      setLastAnswer('')
+      const ticket = await submitSupportTicket({
+        userId,
+        subject: ('Support: ' + text).slice(0, 120),
+        message: 'Customer message:\n' + text + '\n\nAutomated assistant response:\n' + answer,
+      })
+      setMessages(current => [...current, { role: 'assistant', text: answer + '\n\nThis conversation has also been sent to staff. Support ID: ' + (ticket.ticket_number || ticket.id) }])
       if (onTicketCreated) await onTicketCreated()
     } catch (error) {
-      setMessages(current => [...current, { role: 'assistant', text: error.message || 'I could not create your support ticket. Please try again.' }])
+      setMessages(current => [...current, { role: 'assistant', text: answer + '\n\nI could not forward this message to staff. Please try again. ' + (error.message || '') }])
     } finally { setSending(false) }
   }
   return <section className="nexora-ai-support">
-    <div className="nexora-ai-heading"><span className="nexora-ai-mark">N</span><div><strong>Nexora Support Assistant</strong><small>Automated website guide · Available anytime</small></div><span className="nexora-ai-online">ONLINE</span></div>
+    <div className="nexora-ai-heading"><span className="nexora-ai-mark">N</span><div><strong>Nexora Support Assistant</strong><small>Automated website guide · Staff follow-up included</small></div><span className="nexora-ai-online">ONLINE</span></div>
     <div className="nexora-ai-topics">{['How do I deposit?','How do I withdraw?','How do investments work?','How do I activate my account?'].map(item => <button type="button" key={item} onClick={() => { setQuestion(item); }}>{item}</button>)}</div>
     <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}>{item.text}</div>)}</div>
-    <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about deposits, withdrawals, investments..." aria-label="Ask Nexora support" /><button type="submit" disabled={!question.trim()}>Ask</button></form>
-    {lastAnswer && <button type="button" className="nexora-ai-ticket" onClick={createTicket} disabled={sending}>{sending ? 'Creating ticket…' : 'Send this question to staff'}</button>}
-    <p className="nexora-ai-disclaimer">This assistant provides website guidance only. It cannot verify payments, change balances, approve requests or execute investments.</p>
+    <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about deposits, withdrawals, investments..." aria-label="Ask Nexora support" /><button type="submit" disabled={!question.trim() || sending}>{sending ? 'Sending…' : 'Ask'}</button></form>
+    <p className="nexora-ai-disclaimer">Every message is recorded as a staff support ticket, including questions answered by the automated guide. Never include passwords or OTPs.</p>
   </section>
 }
 
