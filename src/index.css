@@ -2177,39 +2177,29 @@ button {
 .account-avatar{overflow:hidden}
 
 
-/* Make the customer identity area a clear, keyboard-accessible profile shortcut. */
-.dash-profile-button {
-  width: 100%;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  background: transparent;
-  border-left: 0;
-  border-right: 0;
-  transition: background .18s ease, border-color .18s ease;
+/* Only the compact initials control opens the profile; the surrounding header is not clickable. */
+.dash-profile-status {
+  min-width: 0;
 }
-.dash-profile-button:hover,
-.dash-profile-button:focus-visible {
-  background: rgba(197, 164, 109, .09);
-  outline: none;
-  border-radius: 10px;
-}
-.dash-profile-button:focus-visible {
-  box-shadow: 0 0 0 2px #c5a46d;
-}
-.dash-profile-chevron {
-  margin-left: auto;
-  color: #c5a46d;
-  font-size: 22px;
-}
-
 .dash-profile-initials {
-  margin-left: auto;
+  margin: 0 0 0 auto;
+  padding: 7px 9px;
+  border: 1px solid rgba(197, 164, 109, .38);
+  border-radius: 8px;
+  background: rgba(197, 164, 109, .08);
   color: #c5a46d;
+  font: inherit;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .06em;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
 }
-.dash-profile-chevron {
-  margin-left: 8px;
+.dash-profile-initials:hover {
+  background: rgba(197, 164, 109, .16);
+}
+.dash-profile-initials:focus-visible {
+  outline: 2px solid #c5a46d;
+  outline-offset: 3px;
 }
