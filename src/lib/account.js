@@ -19,6 +19,8 @@ export async function uploadCustomerProfilePhoto({ userId, file, previousPath })
 }
 
 export async function loadCustomerWorkspace(userId) {
+  // Refresh cached market quotes securely on the server; a missing provider key must not block the dashboard.
+  try { await supabase.functions.invoke('refresh-market-quotes', { body: {} }) } catch (error) { console.warn('Market quote refresh skipped:', error) }
   const requests = await Promise.all([
     supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle(),
     supabase.from('customer_accounts').select('*').eq('user_id', userId).maybeSingle(),
