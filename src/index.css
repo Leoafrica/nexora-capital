@@ -2686,3 +2686,5 @@ button {
  .nexora-ai-compose button{padding:0 12px;font-size:10px}
  .nexora-ai-disclaimer{padding:0 11px 13px}
 }
+
+.nexora-ai-message.staff{justify-self:start;background:#fff;border-color:#d9e5df;color:#29483a}.support-contact-item>p{overflow-wrap:anywhere}.support-contact-item>small{display:block;color:#8490a0;margin-top:6px}
