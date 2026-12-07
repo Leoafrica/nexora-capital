@@ -101,7 +101,7 @@ export async function loadStaffWorkspace(roles = []) {
   ])
   for (const result of results) if (result.error) throw result.error
   const customers = results[0].data || []
-  for (const customer of customers) {
+  if (isAdmin) for (const customer of customers) {
     if (customer.identity_document_path) {
       const { data } = await supabase.storage.from('customer-kyc').createSignedUrl(customer.identity_document_path, 300)
       customer.identity_document_url = data?.signedUrl || null
@@ -232,6 +232,8 @@ export async function updateCustomerProfile({ userId, fullName, phone, countryCo
 
 
 export async function submitCustomerTierDetails({ userId, dateOfBirth, residentialAddress, identityFile, proofFile }) {
+  const { data: existing, error: readError } = await supabase.from('profiles').select('identity_document_path,proof_of_address_path').eq('user_id', userId).single()
+  if (readError) throw readError
   const allowed = ['application/pdf', 'image/jpeg', 'image/png']
   const upload = async (file, kind) => {
     if (!file || !file.size) return null
@@ -247,14 +249,16 @@ export async function submitCustomerTierDetails({ userId, dateOfBirth, residenti
     upload(identityFile, 'identity'),
     upload(proofFile, 'address-proof'),
   ])
+  if ((identityPath || proofPath) && !(identityPath || existing.identity_document_path) ) throw new Error('Please provide both identity and proof-of-address documents.')
+  if ((identityPath || proofPath) && !(proofPath || existing.proof_of_address_path)) throw new Error('Please provide both identity and proof-of-address documents.')
   const update = {
     date_of_birth: dateOfBirth || null,
     residential_address: residentialAddress.trim(),
     updated_at: new Date().toISOString(),
-    tier3_status: identityPath || proofPath ? 'pending' : undefined,
   }
   if (identityPath) update.identity_document_path = identityPath
   if (proofPath) update.proof_of_address_path = proofPath
+  if (identityPath || proofPath) update.tier3_status = 'pending'
   const { error } = await supabase.from('profiles').update(update).eq('user_id', userId)
   if (error) throw error
 }
