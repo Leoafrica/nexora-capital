@@ -1991,6 +1991,10 @@ function App() {
             <p>Discover a smarter approach to managing wealth. Explore investment opportunities, follow global markets and take control of your financial journey.</p>
             <div className="hero-buttons">
               <button onClick={() => openAuth('signup')} className="primary-button">Explore Nexora ↗</button>
+              <button type="button" className="homepage-invest-button" onClick={() => {
+                if (session) { setPage('dashboard'); setActive('Invest'); window.scrollTo(0, 0) }
+                else openAuth('login')
+              }}><span className="homepage-invest-mark">◈</span><span><strong>Invest with Nexora</strong><small>Explore investment plans</small></span><span className="homepage-invest-arrow">↗</span></button>
               <a href="#about" className="secondary-button">Discover More</a>
             </div>
             <div className="trust-line"><span>✦</span> A modern approach to financial growth</div>
