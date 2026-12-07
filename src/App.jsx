@@ -455,6 +455,16 @@ function App() {
               <h2>{active}</h2>
             </div>
             <div className="dash-top-actions">
+              <button
+                type="button"
+                className="notification-bell"
+                aria-label={`Open notifications${workspace.notifications.filter(item => !item.read_at).length ? `, ${workspace.notifications.filter(item => !item.read_at).length} unread` : ''}`}
+                title="Notifications"
+                onClick={() => setActive('Notifications')}
+              >
+                <span aria-hidden="true">♧</span>
+                {workspace.notifications.filter(item => !item.read_at).length > 0 && <i>{workspace.notifications.filter(item => !item.read_at).length > 9 ? '9+' : workspace.notifications.filter(item => !item.read_at).length}</i>}
+              </button>
               <span className="demo-badge">{workspace.account?.account_status?.toUpperCase() || 'ACCOUNT SETUP'}</span>
               <div className="avatar small-avatar">{initials}</div>
             </div>
@@ -489,7 +499,6 @@ function App() {
                 <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
                 <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
                 <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>History</strong></button>
-                <button onClick={() => setActive('Notifications')}><span className="mobile-service-icon">♧</span><strong>Alerts</strong></button>
               </section>
 
               <section className="dash-content-grid">
