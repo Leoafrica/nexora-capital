@@ -1011,7 +1011,7 @@ function App() {
 
               <div className="me-quick-actions">
                 <button type="button" onClick={() => setActive('Transactions')}><span>▤</span><strong>Transactions</strong></button>
-                <button type="button" onClick={() => setAccountSection('verification')}><span>◷</span><strong>Account Limits</strong></button>
+                <button type="button" onClick={() => setAccountSection('limits')}><span>◷</span><strong>Account Limits</strong></button>
                 <button type="button" onClick={() => setActive('Settings')}><span>⬟</span><strong>Security Center</strong></button>
               </div>
 
@@ -1134,6 +1134,41 @@ function App() {
                   <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save Tier 2 details / submit documents'}</button>
                 </form>
               </div>
+              </div>}
+
+              {accountSection === 'limits' && <div className="me-details-section">
+                <button type="button" className="auth-text-button" onClick={() => setAccountSection('menu')}>‹ Back to My Account</button>
+                <span>ACCOUNT LIMITS</span>
+                <h3>Limits by account tier</h3>
+                <p>Your account tier determines the standard transaction limits available to your account.</p>
+                <div className="settings-group">
+                  <div className="settings-group-heading"><span>TIER 1</span><h3>Basic account</h3></div>
+                  <div className="account-details-grid">
+                    <article className="account-detail-card"><span>DAILY DEPOSIT LIMIT</span><strong>{formatMoney(1000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY DEPOSIT LIMIT</span><strong>{formatMoney(5000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>DAILY WITHDRAWAL LIMIT</span><strong>{formatMoney(1000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY WITHDRAWAL LIMIT</span><strong>{formatMoney(5000, accountCurrency)}</strong></article>
+                  </div>
+                </div>
+                <div className="settings-group">
+                  <div className="settings-group-heading"><span>TIER 2</span><h3>Enhanced account</h3></div>
+                  <div className="account-details-grid">
+                    <article className="account-detail-card"><span>DAILY DEPOSIT LIMIT</span><strong>{formatMoney(5000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY DEPOSIT LIMIT</span><strong>{formatMoney(25000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>DAILY WITHDRAWAL LIMIT</span><strong>{formatMoney(5000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY WITHDRAWAL LIMIT</span><strong>{formatMoney(25000, accountCurrency)}</strong></article>
+                  </div>
+                </div>
+                <div className="settings-group">
+                  <div className="settings-group-heading"><span>TIER 3</span><h3>Fully verified account</h3></div>
+                  <div className="account-details-grid">
+                    <article className="account-detail-card"><span>DAILY DEPOSIT LIMIT</span><strong>{formatMoney(25000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY DEPOSIT LIMIT</span><strong>{formatMoney(100000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>DAILY WITHDRAWAL LIMIT</span><strong>{formatMoney(25000, accountCurrency)}</strong></article>
+                    <article className="account-detail-card"><span>MONTHLY WITHDRAWAL LIMIT</span><strong>{formatMoney(100000, accountCurrency)}</strong></article>
+                  </div>
+                </div>
+                <p className="stock-demo-note">These are the standard limits currently displayed for each tier. They are informational and are not yet enforced by live deposit or payout providers. Actual service limits may depend on verification, provider availability and applicable requirements.</p>
               </div>}
             </section>
           )}
