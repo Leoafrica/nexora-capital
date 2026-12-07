@@ -845,15 +845,21 @@ function App() {
                   <p>{product.description || 'Product information will be updated by Nexora.'}</p>
                   <div className="product-meta"><span>Minimum</span><strong>{Number(product.minimum_amount) > 0 ? formatMoney(product.minimum_amount, product.currency) : 'To be confirmed'}</strong></div>
                   <div className="product-meta"><span>Currency</span><strong>{product.currency}</strong></div>
-                  {product.term_label && <div className="product-meta"><span>Term</span><strong>{product.term_label}</strong></div>}
+                  <div className="product-meta"><span>Term</span><strong>12 months minimum · Longer terms available</strong></div>
                   {Number(product.minimum_amount) > 0 ? <form className="staff-action-form" onSubmit={async event => {
                     event.preventDefault()
                     const form = event.currentTarget
                     const values = new FormData(form)
+                    const duration = Number(values.get('duration'))
+                    if (!Number.isInteger(duration) || duration < 12 || duration > 600) {
+                      setOrderMessage('Choose an investment duration of at least 12 months (maximum 600 months).')
+                      return
+                    }
                     setOrderBusy(true)
                     setOrderMessage('')
                     try {
-                      await submitInvestmentOrder({ userId: session.user.id, productId: product.id, amount: Number(values.get('amount')), currency: product.currency, note: String(values.get('note') || '') })
+                      const customerNote = [`Requested duration: ${duration} months`, String(values.get('note') || '').trim()].filter(Boolean).join(' — ')
+                      await submitInvestmentOrder({ userId: session.user.id, productId: product.id, amount: Number(values.get('amount')), currency: product.currency, note: customerNote })
                       const updated = await loadCustomerWorkspace(session.user.id)
                       setWorkspace(updated)
                       setOrderMessage('Your investment request has been submitted for review. No funds have been taken.')
@@ -865,6 +871,8 @@ function App() {
                     }
                   }}>
                     <label>Amount ({product.currency})<input name="amount" type="number" min={product.minimum_amount} step="0.01" required placeholder={String(product.minimum_amount)} /></label>
+                    <label>Investment duration (months)<input name="duration" type="number" min="12" max="600" step="1" required placeholder="Minimum 12 months" /></label>
+                    <small className="stock-demo-note">Choose 12 months or longer. Your requested duration will be sent to staff for review.</small>
                     <label>Note (optional)<input name="note" maxLength="500" placeholder="Add a note for the team" /></label>
                     <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
                   </form> : <p className="stock-demo-note">Investment details and minimum amount are being configured. Requests are not yet available.</p>}
