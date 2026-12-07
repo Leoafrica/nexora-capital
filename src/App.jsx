@@ -151,9 +151,9 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
       const ticket = await submitSupportTicket({
         userId,
         subject: ('Support: ' + text).slice(0, 120),
-        message: 'Customer message:\\n' + text + '\\n\\nAutomated assistant response:\\n' + answer,
+        message: 'Customer message:\n' + text + '\n\nAutomated assistant response:\n' + answer,
       })
-      setMessages(current => [...current, { role: 'assistant', text: answer + '\\n\\nSent to our support team · Support ID: ' + (ticket.ticket_number || ticket.id) }])
+      setMessages(current => [...current, { role: 'assistant', text: answer + '\n\nSent to our support team · Support ID: ' + (ticket.ticket_number || ticket.id) }])
       if (onTicketCreated) await onTicketCreated()
     } catch (error) {
       setMessages(current => [...current, { role: 'assistant', text: 'Your message could not be submitted. Please try again. ' + (error.message || '') }])
