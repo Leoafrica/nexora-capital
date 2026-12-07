@@ -647,7 +647,7 @@ function App() {
           ))}
 
           <span className="dash-label">ACCOUNT</span>
-          {['My Account', 'Settings', 'Support'].map(item => (
+          {['My Account', 'Settings', 'Help & FAQ', 'Support'].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
@@ -1243,7 +1243,8 @@ function App() {
                 <button type="button" onClick={() => setActive('Deposits')}><span>＋</span><strong>Deposit</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Withdrawals')}><span>↗</span><strong>Withdraw</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Settings')}><span>⚙</span><strong>Settings & Password</strong><b>›</b></button>
-                <button type="button" onClick={() => setActive('Support')}><span>♧</span><strong>Help & Support</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Help & FAQ')}><span>?</span><strong>Help & FAQ</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Support')}><span>♧</span><strong>Support</strong><b>›</b></button>
                 <button type="button" className="me-signout-row" onClick={handleSignOut}><span>↪</span><strong>Sign Out</strong><b>›</b></button>
               </div>
               </>}
@@ -1879,66 +1880,40 @@ function App() {
             </section>
           )}
 
+          {active === 'Help & FAQ' && (
+            <section className="dash-panel inner-page">
+              <span>HELP CENTRE</span>
+              <h3>Help & Frequently Asked Questions</h3>
+              <p>Find clear guidance about using your Nexora account and website.</p>
+              <div className="support-content-grid">
+                <div className="settings-group">
+                  <div className="settings-group-heading"><span>ACCOUNT</span><h3>Getting started</h3></div>
+                  <details className="support-faq"><summary>How do I create an account?</summary><p>Use the registration form to create your customer account, then sign in. New accounts may remain pending until an administrator reviews and activates them.</p></details>
+                  <details className="support-faq"><summary>Why is my account pending?</summary><p>New customer accounts require administrator approval. You will be able to use account features after your account is activated.</p></details>
+                  <details className="support-faq"><summary>How do I update my personal details?</summary><p>Open My Account to review and update the profile information available to you.</p></details>
+                  <details className="support-faq"><summary>How do I keep my account secure?</summary><p>Use a strong, unique password. Never share your password, one-time passcode (OTP), or account recovery codes with anyone.</p></details>
+                </div>
+                <div className="settings-group">
+                  <div className="settings-group-heading"><span>ACCOUNT SERVICES</span><h3>Deposits, withdrawals & investments</h3></div>
+                  <details className="support-faq"><summary>How do I make a deposit?</summary><p>Open Deposits, enter an amount and select a payment method. Submit your request and wait for staff to provide available payment instructions. Follow those instructions and submit your payment reference. Staff must verify the payment before your account is credited.</p></details>
+                  <details className="support-faq"><summary>How do I withdraw?</summary><p>Open Withdrawals, enter the amount and destination details, then submit your request. You can track its status in withdrawal history. An approved status alone does not confirm that funds have been sent.</p></details>
+                  <details className="support-faq"><summary>How do I request an investment?</summary><p>Open Invest, review the available plans, enter your intended amount and select a duration of at least 12 months. The current minimum request is USD 100. Requests are subject to team review; approval does not itself execute a trade or guarantee returns.</p></details>
+                  <details className="support-faq"><summary>Are market prices always live?</summary><p>Market quotes may be delayed or temporarily unavailable. Check the displayed quote details before relying on market information.</p></details>
+                </div>
+              </div>
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>NEED MORE HELP?</span><h3>Contact the Nexora team</h3></div>
+                <p>For a question about your account or a specific transaction, open the separate Support section. The automated guide answers prepared questions and every message is also sent to staff with a Support ID.</p>
+                <button type="button" className="support-submit-button" onClick={() => setActive('Support')}>Open Support</button>
+              </div>
+            </section>
+          )}
+
           {active === 'Support' && (
             <section className="dash-panel inner-page">
               <span>CUSTOMER CARE</span>
-              <h3>How can we help?</h3>
-              <p>Find answers to common questions or prepare an enquiry for our support team.</p>
-
-              <div className="support-intro-card">
-                <div>
-                  <span>NEED ASSISTANCE?</span>
-                  <h3>We're here to help.</h3>
-                  <p>Browse the help topics below or prepare a support enquiry.</p>
-                </div>
-                <div className="support-icon">?</div>
-              </div>
-
-              <div className="support-content-grid">
-                <div className="settings-group">
-                  <div className="settings-group-heading">
-                    <span>HELP CENTRE</span>
-                    <h3>Frequently asked questions</h3>
-                  </div>
-
-                  <details className="support-faq">
-                    <summary>How do I create an account?</summary>
-                    <p>Customer registration will be available when secure account services are configured.</p>
-                  </details>
-                  <details className="support-faq">
-                    <summary>How can I view my portfolio?</summary>
-                    <p>Open My Portfolio from your dashboard to view your portfolio summary.</p>
-                  </details>
-                  <details className="support-faq">
-                    <summary>Are the displayed balances real?</summary>
-                    <p>Not yet. Account services are still being configured. The website does not currently hold funds or execute investments.</p>
-                  </details>
-                  <details className="support-faq">
-                    <summary>How can I update my account details?</summary>
-                    <p>Account management features will be available after secure customer authentication is configured.</p>
-                  </details>
-                </div>
-
-                <div className="settings-group support-contact-card">
-                  <div className="settings-group-heading">
-                    <span>CONTACT</span>
-                    <h3>Support information</h3>
-                  </div>
-                  <div className="support-contact-item">
-                    <strong>Customer enquiries</strong>
-                    <p>Use the enquiry form to prepare a message for support.</p>
-                  </div>
-                  <div className="support-contact-item">
-                    <strong>Availability</strong>
-                    <p>Support hours have not yet been configured.</p>
-                  </div>
-                  <div className="support-contact-item">
-                    <strong>Response time</strong>
-                    <p>Response times will be announced when support services launch.</p>
-                  </div>
-                </div>
-              </div>
-
+              <h3>Support</h3>
+              <p>Send a message to the Nexora support team. The automated guide will respond where it can, and every message is also recorded for staff follow-up.</p>
               <NexoraSupportAssistant userId={session.user.id} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
@@ -1948,56 +1923,6 @@ function App() {
                     <p>{ticket.subject} — {ticket.message}</p>
                   </article>
                 )) : <p className="settings-privacy-note">Your support requests will appear here after submission.</p>}
-              </div>
-
-              <div className="settings-group support-form-card">
-                <div className="settings-group-heading">
-                  <span>SEND AN ENQUIRY</span>
-                  <h3>Contact support</h3>
-                </div>
-                <form onSubmit={async (event) => {
-                  event.preventDefault()
-                  const form = event.currentTarget
-                  const values = new FormData(form)
-                  setSupportBusy(true)
-                  setSupportMessage('')
-                  try {
-                    const ticket = await submitSupportTicket({
-                      userId: session.user.id,
-                      subject: String(values.get('subject') || ''),
-                      message: String(values.get('message') || ''),
-                    })
-                    form.reset()
-                    setWorkspace(await loadCustomerWorkspace(session.user.id))
-                    setSupportMessage('Your support request has been submitted. Support ID: ' + (ticket.ticket_number || ticket.id))
-                  } catch (error) {
-                    setSupportMessage(error.message || 'Your request could not be submitted.')
-                  } finally {
-                    setSupportBusy(false)
-                  }
-                }}>
-                  <div className="support-form-grid">
-                    <label>
-                      Your name
-                      <input type="text" placeholder="Enter your name" required />
-                    </label>
-                    <label>
-                      Email address
-                      <input type="email" placeholder="Enter your email" required />
-                    </label>
-                  </div>
-                  <label className="support-message-label">
-                    Subject
-                    <input type="text" name="subject" placeholder="What do you need help with?" required />
-                  </label>
-                  <label className="support-message-label">
-                    Message
-                    <textarea name="message" rows="5" placeholder="Describe your enquiry..." required />
-                  </label>
-                  <button type="submit" className="support-submit-button" disabled={supportBusy}>{supportBusy ? "Submitting..." : "Submit enquiry"}</button>
-                </form>
-                {supportMessage && <p className="auth-message" role="status">{supportMessage}</p>}
-                <p className="stock-demo-note">Your support request is stored securely in your Nexora account.</p>
               </div>
             </section>
           )}
