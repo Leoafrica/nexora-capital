@@ -905,7 +905,7 @@ function App() {
                 <section className="stock-category-section">
                   <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
                   <h3>Connected market instruments</h3>
-                  <p>Verified stock quotes are shown when the market-data feed is configured. Quote timestamps and provider status are displayed below each instrument.</p>
+                  <p>Explore available market instruments, review the latest available prices and send an investment request to our team.</p>
                   <div className="stock-list">
                     {(workspace.instruments || []).map(instrument => {
                       const quoteRecord = instrument.market_quotes
@@ -923,7 +923,9 @@ function App() {
                             setWorkspace(await loadCustomerWorkspace(session.user.id))
                           } catch (error) { setWorkspaceError(error.message || 'Watchlist could not be updated.') }
                         }}>{saved ? 'Remove from watchlist' : 'Add to watchlist'}</button>
-                        <form className="market-request-form" onSubmit={async event => {
+                        <details className="market-request-details">
+                          <summary>Request investment review</summary>
+                          <form className="market-request-form" onSubmit={async event => {
                           event.preventDefault()
                           const form = event.currentTarget
                           const values = new FormData(form)
@@ -943,7 +945,8 @@ function App() {
                           <label>Investment amount ({instrument.currency})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
                           <label>Message to investment team <span className="optional-label">Optional</span><input name="note" maxLength="500" placeholder="Add a note or instruction" /></label>
                           <button className="market-request-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Sending request…' : workspace.account?.account_status === 'active' ? 'Send investment request' : 'Account activation required'}</button>
-                        </form>
+                          </form>
+                        </details>
                       </article>
                     })}
                     {!(workspace.instruments || []).length && <div className="empty-activity">The market catalogue is being configured. Instruments added by Nexora administrators will appear here.</div>}
