@@ -130,6 +130,7 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
     new Date(ticket.last_activity_at || ticket.updated_at || ticket.created_at).getTime() > Date.now() - 2 * 60 * 60 * 1000
   ) || null
   const [question, setQuestion] = useState('')
+  const [attachment, setAttachment] = useState(null)
   const [currentTicket, setCurrentTicket] = useState(activeTicket)
   const [messages, setMessages] = useState(() => activeTicket?.support_ticket_messages?.length
     ? activeTicket.support_ticket_messages.map(item => ({ role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message }))
@@ -144,8 +145,8 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
   useEffect(() => {
     if (!currentTicket?.id) return
     const refreshMessages = async () => {
-      const { data, error } = await supabase.from('support_ticket_messages').select('id,sender_role,message,created_at').eq('ticket_id', currentTicket.id).order('created_at', { ascending: true })
-      if (!error) setMessages((data || []).map(item => ({ role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message })))
+      const { data, error } = await supabase.from('support_ticket_messages').select('id,sender_role,message,attachment_path,created_at').eq('ticket_id', currentTicket.id).order('created_at', { ascending: true })
+      if (!error) setMessages(await Promise.all((data || []).map(async item => { const signed = item.attachment_path ? await supabase.storage.from('support-screenshots').createSignedUrl(item.attachment_path, 3600) : null; return { role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message, imageUrl: signed?.data?.signedUrl || null } })))
     }
     const channel = supabase.channel('customer-support-' + currentTicket.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_ticket_messages', filter: 'ticket_id=eq.' + currentTicket.id }, refreshMessages)
@@ -167,13 +168,23 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
   async function send(event) {
     event.preventDefault()
     const text = question.trim()
-    if (!text || sending) return
+    if ((!text && !attachment) || sending) return
+    if (attachment && (!['image/jpeg','image/png','image/webp'].includes(attachment.type) || attachment.size > 5 * 1024 * 1024)) { window.alert('Choose a JPG, PNG or WebP screenshot up to 5 MB.'); return }
     const answer = answerFor(text)
     setSending(true)
     setQuestion('')
-    setMessages(current => [...current, { role: 'customer', text }])
+    if (text) setMessages(current => [...current, { role: 'customer', text }])
     try {
-      const ticket = await submitSupportTicket({ userId, subject: ('Support: ' + text).slice(0, 120), message: text })
+      const ticket = currentTicket?.id ? { id: currentTicket.id, ticket_number: currentTicket.ticket_number, status: currentTicket.status } : await submitSupportTicket({ userId, subject: ('Support: ' + (text || 'Screenshot attachment')).slice(0, 120), message: text || 'Screenshot attached' })
+      if (attachment) {
+        const extension = attachment.type === 'image/jpeg' ? 'jpg' : attachment.type === 'image/png' ? 'png' : 'webp'
+        const path = `${ticket.id}/${userId}/${crypto.randomUUID()}.${extension}`
+        const { error: uploadError } = await supabase.storage.from('support-screenshots').upload(path, attachment, { contentType: attachment.type, upsert: false })
+        if (uploadError) throw uploadError
+        const { error: attachError } = await supabase.rpc('customer_send_support_attachment', { p_ticket_id: ticket.id, p_path: path })
+        if (attachError) throw attachError
+        setAttachment(null)
+      }
       setCurrentTicket(previous => ({ ...previous, id: ticket.id, ticket_number: ticket.ticket_number, status: ticket.status, last_activity_at: new Date().toISOString() }))
       setMessages(current => [...current, { role: 'assistant', text: answer + '\\n\\nSupport ID: ' + (ticket.ticket_number || ticket.id) }])
       if (onTicketCreated) await onTicketCreated()
@@ -192,8 +203,8 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
     <div className="nexora-ai-topics-label">QUICK HELP <span>Select a topic to get started</span></div>
     <div className="nexora-ai-topics">{['Deposits','Withdrawals','Investments','Account access'].map((item,index) => <button type="button" key={item} onClick={() => setQuestion(['How do I make a deposit?','How do I request a withdrawal?','How do investments work?','How do I activate my account?'][index])}>{item}</button>)}</div>
     <div className="nexora-ai-chat-label">YOUR CONVERSATION</div>
-    <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}><span className="nexora-ai-message-label">{item.role === 'customer' ? 'YOU' : item.role === 'staff' ? 'NEXORA TEAM' : 'NEXORA SUPPORT'}</span><span>{item.text}</span></div>)}</div>
-    <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Write your message here..." aria-label="Write a support message" /><button type="submit" disabled={!question.trim() || sending}>{sending ? 'Sending…' : 'Send message'}</button></form>
+    <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}><span className="nexora-ai-message-label">{item.role === 'customer' ? 'YOU' : item.role === 'staff' ? 'NEXORA TEAM' : 'NEXORA SUPPORT'}</span><span>{item.text}</span>{item.imageUrl && <a href={item.imageUrl} target="_blank" rel="noreferrer"><img className="support-chat-image" src={item.imageUrl} alt="Support screenshot attachment" /></a>}</div>)}</div>
+    <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Write your message here..." aria-label="Write a support message" /><label className="support-attach-control">{attachment ? 'Screenshot selected' : 'Attach screenshot'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => setAttachment(event.target.files?.[0] || null)} /></label><button type="submit" disabled={(!question.trim() && !attachment) || sending}>{sending ? 'Sending…' : 'Send message'}</button></form>
     <p className="nexora-ai-disclaimer"><span>▣</span> Messages stay in the same Support ID while the conversation is active. It closes after 2 hours without a customer or staff message. Never share your password or OTP.</p>
   </section>
 }
