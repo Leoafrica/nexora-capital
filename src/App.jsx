@@ -65,6 +65,7 @@ function App() {
   const [orderMessage, setOrderMessage] = useState('')
   const [withdrawalBusy, setWithdrawalBusy] = useState(false)
   const [withdrawalMessage, setWithdrawalMessage] = useState('')
+  const [selectedWithdrawalMethod, setSelectedWithdrawalMethod] = useState('bank_transfer')
   const [selectedDepositMethod, setSelectedDepositMethod] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
@@ -1144,7 +1145,7 @@ function App() {
                       amount: Number(values.get('amount')),
                       currency: workspace.account?.account_currency || 'USD',
                       method: String(values.get('method')),
-                      destination: String(values.get('destination') || '').trim(),
+                      destination: JSON.stringify(Object.fromEntries([...values.entries()].filter(([key, value]) => !['amount', 'method'].includes(key) && String(value).trim()).map(([key, value]) => [key, String(value).trim()]))),
                     })
                     const updated = await loadCustomerWorkspace(session.user.id)
                     setWorkspace(updated)
@@ -1157,7 +1158,7 @@ function App() {
                   }
                 }}>
                   <label>Amount ({workspace.account?.account_currency || 'USD'})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
-                  <label>Payout method<select name="method" defaultValue="bank_transfer" required>
+                  <label>Payout method<select name="method" value={selectedWithdrawalMethod} onChange={event => setSelectedWithdrawalMethod(event.target.value)} required>
                     <option value="bank_transfer">Bank Transfer</option>
                     <option value="credit_card">Credit Card</option>
                     <option value="bep20">USDT (BEP20)</option>
@@ -1165,7 +1166,36 @@ function App() {
                     <option value="bitcoin">Bitcoin (BTC)</option>
                     <option value="zelle">Zelle</option>
                   </select></label>
-                  <label>Payout destination details<textarea name="destination" rows="4" maxLength="3500" required placeholder="Enter the receiving account or wallet details only. Never enter passwords, PINs, OTPs, CVV or full card numbers." /></label>
+                  {selectedWithdrawalMethod === 'bank_transfer' && <>
+                    <label>Account holder name<input name="account_holder" autoComplete="name" required placeholder="Name on bank account" /></label>
+                    <label>Bank name<input name="bank_name" required placeholder="Receiving bank" /></label>
+                    <label>Country<input name="bank_country" required placeholder="Bank country" /></label>
+                    <label>Account number / IBAN<input name="account_number" required placeholder="Account number or IBAN" /></label>
+                    <label>SWIFT / BIC or routing code<input name="bank_code" placeholder="SWIFT, BIC or routing code (if applicable)" /></label>
+                  </>}
+                  {selectedWithdrawalMethod === 'credit_card' && <>
+                    <label>Cardholder name<input name="cardholder_name" autoComplete="cc-name" required placeholder="Name on card" /></label>
+                    <label>Card issuer / bank<input name="card_issuer" required placeholder="Card issuing bank" /></label>
+                    <label>Card network<select name="card_network" defaultValue="" required><option value="" disabled>Select network</option><option>Visa</option><option>Mastercard</option><option>American Express</option><option>Discover</option><option>Other</option></select></label>
+                    <label>Last 4 digits only<input name="card_last4" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" required placeholder="1234" /></label>
+                    <p className="stock-demo-note">Never enter the full card number, expiry date, CVV, PIN or OTP. Card payouts may require a supported provider or refund to the original card.</p>
+                  </>}
+                  {selectedWithdrawalMethod === 'bep20' && <>
+                    <label>USDT BEP20 wallet address<input name="wallet_address" required placeholder="Paste your BNB Smart Chain (BEP20) address" /></label>
+                    <label>Network confirmation<input value="BNB Smart Chain (BEP20)" readOnly /></label>
+                  </>}
+                  {selectedWithdrawalMethod === 'solana' && <>
+                    <label>Solana wallet address<input name="wallet_address" required placeholder="Paste your Solana (SOL) address" /></label>
+                    <label>Network confirmation<input value="Solana network" readOnly /></label>
+                  </>}
+                  {selectedWithdrawalMethod === 'bitcoin' && <>
+                    <label>Bitcoin wallet address<input name="wallet_address" required placeholder="Paste your BTC receiving address" /></label>
+                    <label>Asset / network confirmation<input value="Bitcoin (BTC) network" readOnly /></label>
+                  </>}
+                  {selectedWithdrawalMethod === 'zelle' && <>
+                    <label>Zelle registered email or US phone<input name="zelle_contact" required placeholder="Email address or US phone linked to Zelle" /></label>
+                    <label>Recipient full name<input name="recipient_name" required placeholder="Name registered with Zelle" /></label>
+                  </>}
                   <button className="support-submit-button" type="submit" disabled={withdrawalBusy || workspace.account?.account_status !== 'active'}>{withdrawalBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Submit withdrawal request' : 'Account activation required'}</button>
                 </form>
                 <p className="stock-demo-note">Never enter your banking password, card PIN, OTP or wallet recovery phrase. Submitting a request does not mean a payout has been made.</p>
