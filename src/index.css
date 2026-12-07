@@ -2028,3 +2028,70 @@ button {
   .portfolio-order-row > strong { grid-column:1; }
   .portfolio-order-status { grid-column:2; grid-row:1/3; }
 }
+
+
+/* DEPOSIT METHOD SELECTION */
+.deposit-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 17px;
+}
+.deposit-method-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 14px;
+  text-align: left;
+  border: 1px solid #e5e8ee;
+  border-radius: 12px;
+  background: #fff;
+  color: #17243a;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.deposit-method-card:hover,
+.deposit-method-card.selected {
+  border-color: #b18d4e;
+  box-shadow: 0 4px 14px rgba(20,35,55,.06);
+  background: #fffdf9;
+}
+.deposit-method-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #172943;
+  color: #d6b56e;
+  font-size: 17px;
+  font-weight: 700;
+}
+.deposit-method-copy { display:flex; flex:1; flex-direction:column; gap:4px; min-width:0; }
+.deposit-method-copy strong { font-size:12px; }
+.deposit-method-copy small { color:#8791a2; font-size:9px; line-height:1.4; }
+.deposit-method-status {
+  flex: 0 0 auto;
+  padding: 5px 7px;
+  border-radius: 20px;
+  background: #f2f0eb;
+  color: #876b3f;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.deposit-method-notice {
+  margin-top: 14px;
+  padding: 14px 15px;
+  border: 1px solid #e8e1d3;
+  border-radius: 11px;
+  background: #fbf9f4;
+}
+.deposit-method-notice strong { color:#172943; font-size:12px; }
+.deposit-method-notice p { margin:6px 0 0; color:#6f7887; font-size:11px; line-height:1.6; }
+@media(max-width:600px) {
+  .deposit-method-grid { grid-template-columns:1fr; gap:8px; }
+  .deposit-method-card { padding:12px; }
+}
