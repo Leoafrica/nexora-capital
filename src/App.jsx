@@ -1942,13 +1942,15 @@ function App() {
               <span>CUSTOMER CARE</span>
               <h3>Support</h3>
               <p>Get help with your account, deposits, withdrawals or investment requests. Your message is recorded and sent to our support team.</p>
-              <NexoraSupportAssistant userId={session.user.id} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
+              <NexoraSupportAssistant userId={session.user.id} tickets={workspace.tickets || []} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
                 {(workspace.tickets || []).length ? (workspace.tickets || []).map(ticket => (
                   <article className="support-contact-item" key={ticket.id}>
                     <strong>{ticket.ticket_number || ticket.id} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
-                    <p>{ticket.subject} — {ticket.message}</p>
+                    <p>{ticket.subject}</p>
+                    {(ticket.support_ticket_messages || []).map(item => <p key={item.id}><strong>{item.sender_role === 'customer' ? 'You' : 'Nexora team'}:</strong> {item.message}</p>)}
+                    <small>Last activity: {new Date(ticket.last_activity_at || ticket.updated_at || ticket.created_at).toLocaleString()}</small>
                   </article>
                 )) : <p className="settings-privacy-note">Your support requests will appear here after submission.</p>}
               </div>
