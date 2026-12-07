@@ -181,7 +181,12 @@ function App() {
   const [withdrawalBusy, setWithdrawalBusy] = useState(false)
   const [withdrawalMessage, setWithdrawalMessage] = useState('')
   const [selectedWithdrawalMethod, setSelectedWithdrawalMethod] = useState('bank_transfer')
-  const [selectedDepositMethod, setSelectedDepositMethod] = useState('')
+  const [selectedDepositMethod, setSelectedDepositMethod] = useState('Bank Transfer')
+  const [depositAmount, setDepositAmount] = useState('')
+  const [depositNote, setDepositNote] = useState('')
+  const [depositReference, setDepositReference] = useState({})
+  const [depositBusy, setDepositBusy] = useState(false)
+  const [depositMessage, setDepositMessage] = useState('')
   const [balanceVisible, setBalanceVisible] = useState(false)
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
@@ -407,6 +412,41 @@ function App() {
   const initials = nameParts.map(part => part[0]).join('').slice(0, 2).toUpperCase()
   const profileAvatarUrl = workspace.profile?.avatar_path ? supabase.storage.from('profile-photos').getPublicUrl(workspace.profile.avatar_path).data.publicUrl : ''
   const completedTotal = (types) => (workspace.transactions || []).filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  async function submitDepositRequest(event) {
+    event.preventDefault()
+    const amount = Number(depositAmount)
+    if (!Number.isFinite(amount) || amount <= 0 || !selectedDepositMethod) {
+      setDepositMessage('Enter a valid amount and choose a payment method.')
+      return
+    }
+    setDepositBusy(true); setDepositMessage('')
+    const { error } = await supabase.from('deposit_requests').insert({
+      user_id: session.user.id,
+      amount,
+      currency: workspace.account?.account_currency || 'USD',
+      payment_method: selectedDepositMethod,
+      customer_note: depositNote.trim() || null,
+      status: 'submitted',
+    })
+    setDepositBusy(false)
+    if (error) { setDepositMessage(error.message); return }
+    setDepositAmount(''); setDepositNote('')
+    setDepositMessage('Your deposit request has been sent to our finance team. Wait for payment instructions before sending money.')
+    setWorkspace(await loadCustomerWorkspace(session.user.id))
+  }
+
+  async function submitDepositReference(requestId) {
+    const reference = String(depositReference[requestId] || '').trim()
+    if (reference.length < 4) { setDepositMessage('Enter your transfer reference or transaction ID.'); return }
+    setDepositBusy(true); setDepositMessage('')
+    const { error } = await supabase.rpc('customer_submit_deposit_proof', { p_request_id: requestId, p_reference: reference })
+    setDepositBusy(false)
+    if (error) { setDepositMessage(error.message); return }
+    setDepositReference(previous => ({ ...previous, [requestId]: '' }))
+    setDepositMessage('Payment reference submitted. Staff will verify your payment.')
+    setWorkspace(await loadCustomerWorkspace(session.user.id))
+  }
+
   const accountCurrency = workspace.account?.account_currency || 'USD'
 
   useEffect(() => {
@@ -937,44 +977,36 @@ function App() {
             <section className="dash-panel inner-page">
               <span>ACCOUNT SERVICES</span>
               <h3>Deposit</h3>
-              <p>Review the status of deposit services for your Nexora account.</p>
+              <p>Submit a deposit request. Our finance team will send you the approved payment details.</p>
               <div className="deposit-bonus-reminder">
-                <strong>Tier 1 welcome bonus: $100</strong>
-                <p>A qualifying deposit of at least $100 is required. Deposit services are not yet active, so no payment should be sent until verified instructions are displayed here.</p>
+                <strong>Secure deposit process</strong>
+                <p>Do not transfer funds until a staff member sends payment instructions for your request. Your balance changes only after payment verification.</p>
               </div>
               <div className="settings-group deposit-methods-panel">
-                <div className="settings-group-heading"><span>ADD FUNDS</span><h3>Choose a deposit method</h3></div>
-                <p>Select your preferred method. Payment instructions will be added after the receiving accounts and processing arrangements are configured.</p>
-                <div className="deposit-method-grid">
-                  {[
-                    { name: 'Bank Transfer', detail: 'Domestic bank payment', icon: '↗' },
-                    { name: 'Western Union', detail: 'International money transfer', icon: 'W' },
-                    { name: 'Zelle', detail: 'US bank-to-bank payments', icon: 'Z' },
-                    { name: 'Venmo', detail: 'Digital wallet payments', icon: 'V' },
-                    { name: 'Gift Card', detail: 'Gift card deposit option', icon: '▧' },
-                  ].map(method => (
-                    <button type="button" key={method.name} className={`deposit-method-card ${selectedDepositMethod === method.name ? 'selected' : ''}`} onClick={() => setSelectedDepositMethod(method.name)}>
-                      <span className="deposit-method-icon">{method.icon}</span>
-                      <span className="deposit-method-copy"><strong>{method.name}</strong><small>{method.detail}</small></span>
-                      <span className="deposit-method-status">Coming soon</span>
-                    </button>
-                  ))}
-                </div>
-                {selectedDepositMethod && (
-                  <div className="deposit-method-notice" role="status">
-                    <strong>{selectedDepositMethod}</strong>
-                    <p>This deposit method is being configured. No payment details or transfer instructions are available yet. Please do not send money or gift cards.</p>
-                  </div>
-                )}
+                <div className="settings-group-heading"><span>NEW REQUEST</span><h3>Request a deposit</h3></div>
+                <form className="deposit-request-form" onSubmit={submitDepositRequest}>
+                  <label>Amount ({workspace.account?.account_currency || 'USD'})<input type="number" min="0.01" step="0.01" value={depositAmount} onChange={e => setDepositAmount(e.target.value)} placeholder="Enter amount" required /></label>
+                  <label>Payment method<select value={selectedDepositMethod} onChange={e => setSelectedDepositMethod(e.target.value)} required><option value="Bank Transfer">Bank Transfer</option><option value="International Transfer">International Transfer</option><option value="Cryptocurrency">Cryptocurrency</option><option value="Other">Other method</option></select></label>
+                  <label>Note <span className="optional-label">Optional</span><input maxLength="300" value={depositNote} onChange={e => setDepositNote(e.target.value)} placeholder="Any additional information" /></label>
+                  <button className="market-request-button" type="submit" disabled={depositBusy || workspace.account?.account_status !== 'active'}>{depositBusy ? 'Submitting…' : workspace.account?.account_status === 'active' ? 'Send deposit request' : 'Account activation required'}</button>
+                </form>
+                {depositMessage && <div className="deposit-method-notice" role="status"><p>{depositMessage}</p></div>}
               </div>
               <div className="transaction-history-panel">
-                <div className="transaction-history-heading"><div><span>ACCOUNT RECORDS</span><h3>Recent deposits</h3></div></div>
-                {(workspace.transactions || []).filter(item => item.transaction_type === 'deposit').length ? (workspace.transactions || []).filter(item => item.transaction_type === 'deposit').map(item => (
-                  <article className="support-contact-item" key={item.id}>
-                    <strong>{formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
-                    <p>{item.description || item.reference || 'Account deposit'} · {new Date(item.created_at).toLocaleString()}</p>
+                <div className="transaction-history-heading"><div><span>REQUEST TRACKER</span><h3>Your deposit requests</h3></div></div>
+                {(workspace.deposits || []).length ? (workspace.deposits || []).map(request => (
+                  <article className="deposit-request-card" key={request.id}>
+                    <div className="deposit-request-top"><div><strong>{formatMoney(request.amount, request.currency)}</strong><small>{request.payment_method} · {new Date(request.created_at).toLocaleString()}</small></div><span className={`deposit-status deposit-status-${request.status}`}>{request.status.replaceAll('_',' ')}</span></div>
+                    {request.deposit_payment_accounts && request.status !== 'rejected' && request.status !== 'cancelled' && <div className="deposit-instructions"><strong>Payment instructions from Nexora</strong><p>{request.deposit_payment_accounts.account_label}</p>{request.deposit_payment_accounts.bank_name && <p>Bank / Provider: {request.deposit_payment_accounts.bank_name}</p>}<p>Account name: {request.deposit_payment_accounts.account_name}</p>{request.deposit_payment_accounts.account_number && <p>Account / Wallet: <b>{request.deposit_payment_accounts.account_number}</b></p>}{request.deposit_payment_accounts.routing_details && <p>{request.deposit_payment_accounts.routing_details}</p>}{request.deposit_payment_accounts.instructions && <p>{request.deposit_payment_accounts.instructions}</p>}<small>Use the exact amount and reference details provided by staff.</small></div>}
+                    {request.status === 'instructions_sent' && <form className="deposit-proof-form" onSubmit={e => { e.preventDefault(); submitDepositReference(request.id) }}><label>Transfer reference / transaction ID<input value={depositReference[request.id] || ''} onChange={e => setDepositReference(previous => ({ ...previous, [request.id]: e.target.value }))} placeholder="Enter transaction reference" required /></label><button className="market-request-button" disabled={depositBusy}>Submit payment reference</button></form>}
+                    {request.staff_note && <p className="deposit-staff-note">Staff note: {request.staff_note}</p>}
+                    {request.status === 'completed' && <p className="deposit-verified-note">Payment verified and recorded in your account ledger.</p>}
                   </article>
-                )) : <div className="empty-activity">No deposit records yet.</div>}
+                )) : <div className="empty-activity">No deposit requests yet. Submit a request above to get started.</div>}
+              </div>
+              <div className="transaction-history-panel">
+                <div className="transaction-history-heading"><div><span>ACCOUNT RECORDS</span><h3>Verified deposits</h3></div></div>
+                {(workspace.transactions || []).filter(item => item.transaction_type === 'deposit').length ? (workspace.transactions || []).filter(item => item.transaction_type === 'deposit').map(item => <article className="support-contact-item" key={item.id}><strong>{formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong><p>{item.description || item.reference || 'Account deposit'} · {new Date(item.created_at).toLocaleString()}</p></article>) : <div className="empty-activity">No verified deposits yet.</div>}
               </div>
             </section>
           )}
