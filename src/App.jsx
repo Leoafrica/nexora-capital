@@ -413,13 +413,14 @@ function App() {
             <span>NEXORA<small>CAPITAL & INVESTMENTS</small></span>
           </a>
 
-          <div className="dash-profile">
+          <button type="button" className="dash-profile dash-profile-button" onClick={() => setActive('My Account')} aria-label="Open your profile and account details">
             <div className="avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
             <div>
               <strong>{displayName}</strong>
               <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
             </div>
-          </div>
+            <span className="dash-profile-chevron" aria-hidden="true">›</span>
+          </button>
 
           <span className="dash-label">WORKSPACE</span>
           {['Overview', 'My Portfolio', 'Investment Products', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
