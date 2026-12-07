@@ -353,7 +353,7 @@ function App() {
   const nameParts = displayName.trim().split(/\s+/).filter(Boolean)
   const initials = nameParts.map(part => part[0]).join('').slice(0, 2).toUpperCase()
   const profileAvatarUrl = workspace.profile?.avatar_path ? supabase.storage.from('profile-photos').getPublicUrl(workspace.profile.avatar_path).data.publicUrl : ''
-  const completedTotal = (types) => workspace.transactions.filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  const completedTotal = (types) => (workspace.transactions || []).filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
   const accountCurrency = workspace.account?.account_currency || 'USD'
 
   useEffect(() => {
@@ -388,7 +388,7 @@ function App() {
   }, [session?.user?.id, active])
 
   useEffect(() => {
-    const staffRoles = workspace.roles.filter(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role))
+    const staffRoles = (workspace.roles || []).filter(role => ['admin', 'manager', 'cashier', 'password_support'].includes(role))
     if (!session?.user?.id || !staffRoles.length) {
       setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [], staffUsers: [] })
       return
@@ -401,7 +401,7 @@ function App() {
       .catch(error => { if (activeRequest) setStaffError(error.message || 'Staff records could not be loaded.') })
       .finally(() => { if (activeRequest) setStaffLoading(false) })
     return () => { activeRequest = false }
-  }, [session?.user?.id, workspace.roles.join('|')])
+  }, [session?.user?.id, (workspace.roles || []).join('|')])
 
   const refreshStaffWorkspace = async () => {
     const refreshed = await loadCustomerWorkspace(session.user.id)
@@ -519,7 +519,7 @@ function App() {
             </button>
           ))}
 
-          {workspace.roles.length > 0 && (
+          {(workspace.roles || []).length > 0 && (
             <>
               <span className="dash-label">STAFF</span>
               <button className={`dash-link ${active === 'Staff Workspace' ? 'selected' : ''}`} onClick={() => setActive('Staff Workspace')}>▦ <span>Staff Workspace</span></button>
@@ -544,12 +544,12 @@ function App() {
               <button
                 type="button"
                 className="notification-bell"
-                aria-label={`Open notifications${workspace.notifications.filter(item => !item.read_at).length ? `, ${workspace.notifications.filter(item => !item.read_at).length} unread` : ''}`}
+                aria-label={`Open notifications${(workspace.notifications || []).filter(item => !item.read_at).length ? `, ${(workspace.notifications || []).filter(item => !item.read_at).length} unread` : ''}`}
                 title="Notifications"
                 onClick={() => setActive('Notifications')}
               >
                 <span aria-hidden="true">♧</span>
-                {workspace.notifications.filter(item => !item.read_at).length > 0 && <i>{workspace.notifications.filter(item => !item.read_at).length > 9 ? '9+' : workspace.notifications.filter(item => !item.read_at).length}</i>}
+                {(workspace.notifications || []).filter(item => !item.read_at).length > 0 && <i>{(workspace.notifications || []).filter(item => !item.read_at).length > 9 ? '9+' : (workspace.notifications || []).filter(item => !item.read_at).length}</i>}
               </button>
               <span className="demo-badge">{workspace.account?.account_status?.toUpperCase() || 'ACCOUNT SETUP'}</span>
               <div className="avatar small-avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
@@ -684,7 +684,7 @@ function App() {
                   <div className="portfolio-empty-state"><strong>Loading your holdings…</strong><p>Your latest portfolio records are being retrieved.</p></div>
                 ) : workspace.positions.length ? (
                   <div className="portfolio-holdings-list">
-                    {workspace.positions.map(position => {
+                    {(workspace.positions || []).map(position => {
                       const quoteRecord = position.market_instruments?.market_quotes
                       const currentPrice = Number((Array.isArray(quoteRecord) ? quoteRecord[0]?.price : quoteRecord?.price) || 0)
                       const quantity = Number(position.quantity || 0)
@@ -723,7 +723,7 @@ function App() {
                 </div>
                 {workspace.orders.length ? (
                   <div className="portfolio-orders-list">
-                    {workspace.orders.slice(0,5).map(order => (
+                    {(workspace.orders || []).slice(0,5).map(order => (
                       <article className="portfolio-order-row" key={order.id}>
                         <div><strong>{order.investment_products?.name || order.market_instruments?.name || order.market_instruments?.symbol || 'Investment request'}</strong><small>{new Date(order.created_at).toLocaleDateString()}</small></div>
                         <strong>{formatMoney(order.amount, order.currency)}</strong>
@@ -746,7 +746,7 @@ function App() {
               <p>Review product information and submit an investment request for staff review.</p>
               {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
               <div className="product-grid">
-                {workspace.products.map(product => <article className="investment-product-card" key={product.id}>
+                {(workspace.products || []).map(product => <article className="investment-product-card" key={product.id}>
                   <div className="product-card-top"><span>{product.category}</span><span className="market-status">{(product.risk_level || 'RISK NOT SET').replaceAll('_',' ').toUpperCase()}</span></div>
                   <h3>{product.name}</h3>
                   <p>{product.description || 'Product information will be updated by Nexora.'}</p>
@@ -780,7 +780,7 @@ function App() {
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>YOUR REQUESTS</span><h3>Investment request history</h3></div></div>
-                {workspace.orders.map(order => <article className="support-contact-item" key={order.id}>
+                {(workspace.orders || []).map(order => <article className="support-contact-item" key={order.id}>
                   <strong>{order.investment_products?.name || 'Investment request'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong>
                   <p>{formatMoney(order.amount,order.currency)} · {new Date(order.created_at).toLocaleString()}</p>
                 </article>)}
@@ -901,7 +901,7 @@ function App() {
                   <h3>Connected market instruments</h3>
                   <p>Instruments configured in the Nexora database. Live prices appear only when a verified market-data source is connected.</p>
                   <div className="stock-list">
-                    {workspace.instruments.map(instrument => {
+                    {(workspace.instruments || []).map(instrument => {
                       const quoteRecord = instrument.market_quotes
                       const quote = Array.isArray(quoteRecord) ? quoteRecord[0] : quoteRecord
                       const saved = workspace.watchlist.some(item => item.instrument_id === instrument.id)
@@ -946,7 +946,7 @@ function App() {
                 <section className="stock-category-section">
                   <span className="category-eyebrow">YOUR SAVED MARKETS</span>
                   <h3>Watchlist</h3>
-                  {workspace.watchlist.map(item => <article className="support-contact-item" key={item.id}>
+                  {(workspace.watchlist || []).map(item => <article className="support-contact-item" key={item.id}>
                     <strong>{item.market_instruments?.symbol || 'Instrument'} · {item.market_instruments?.name || 'Market item'}</strong>
                     <p>{item.market_instruments?.exchange || 'Exchange not set'} · {item.market_instruments?.currency || ''}</p>
                   </article>)}
@@ -995,7 +995,7 @@ function App() {
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>ACCOUNT RECORDS</span><h3>Recent deposits</h3></div></div>
-                {workspace.transactions.filter(item => item.transaction_type === 'deposit').length ? workspace.transactions.filter(item => item.transaction_type === 'deposit').map(item => (
+                {(workspace.transactions || []).filter(item => item.transaction_type === 'deposit').length ? (workspace.transactions || []).filter(item => item.transaction_type === 'deposit').map(item => (
                   <article className="support-contact-item" key={item.id}>
                     <strong>{formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
                     <p>{item.description || item.reference || 'Account deposit'} · {new Date(item.created_at).toLocaleString()}</p>
@@ -1078,7 +1078,7 @@ function App() {
                     </div>
                   </details>
                 )}
-                {workspace.transactions.length ? workspace.transactions.map(item => (
+                {workspace.transactions.length ? (workspace.transactions || []).map(item => (
                   <details className="account-record" key={item.id}>
                     <summary>
                       <span className="record-type-mark">{item.transaction_type === 'deposit' ? '↓' : item.transaction_type === 'withdrawal' ? '↑' : item.transaction_type === 'investment' ? '◈' : '↔'}</span>
@@ -1535,7 +1535,7 @@ function App() {
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>WITHDRAWAL HISTORY</span><h3>Your requests</h3></div></div>
-                {workspace.withdrawals.length ? workspace.withdrawals.map(item => (
+                {workspace.withdrawals.length ? (workspace.withdrawals || []).map(item => (
                   <div className="support-contact-item" key={item.id}>
                     <strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_', ' ').toUpperCase()}</strong>
                     <p>{item.payout_method} · {new Date(item.created_at).toLocaleString()}</p>
@@ -1551,7 +1551,7 @@ function App() {
               <span>YOUR UPDATES</span>
               <h3>Notifications</h3>
               <p>Account alerts and Nexora announcements.</p>
-              {[...workspace.notifications.map(item => ({ ...item, kind: 'notification' })), ...workspace.announcements.map(item => ({ ...item, kind: 'announcement' }))].sort((a,b) => new Date(b.created_at || b.published_at) - new Date(a.created_at || a.published_at)).map(item => (
+              {[...(workspace.notifications || []).map(item => ({ ...item, kind: 'notification' })), ...(workspace.announcements || []).map(item => ({ ...item, kind: 'announcement' }))].sort((a,b) => new Date(b.created_at || b.published_at) - new Date(a.created_at || a.published_at)).map(item => (
                 <article className="support-contact-item" key={item.id}>
                   <strong>{item.title}</strong>
                   <p>{item.body}</p>
@@ -1568,7 +1568,7 @@ function App() {
             </section>
           )}
 
-          {active === 'Staff Workspace' && workspace.roles.length > 0 && (
+          {active === 'Staff Workspace' && (workspace.roles || []).length > 0 && (
             <section className="dash-panel inner-page staff-workspace">
               <span>RESTRICTED STAFF AREA</span>
               <h3>Staff workspace</h3>
@@ -1579,10 +1579,10 @@ function App() {
               <div className="dash-stats">
                 <article className="dash-stat"><span>CUSTOMER PROFILES</span><h2>{staffWorkspace.customers.length}</h2><small>Latest 100 profiles</small></article>
                 <article className="dash-stat"><span>ACCOUNT RECORDS</span><h2>{staffWorkspace.accounts.length}</h2><small>Latest 100 accounts</small></article>
-                {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
+                {(workspace.roles || []).some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
               </div>
 
-              {workspace.roles.some(role => ['admin','manager'].includes(role)) && <>
+              {(workspace.roles || []).some(role => ['admin','manager'].includes(role)) && <>
                 <div className="settings-group staff-admin-tools">
                   <div className="settings-group-heading"><span>MARKET CATALOGUE</span><h3>Add a market instrument</h3></div>
                   <form className="staff-action-form" onSubmit={event => {
@@ -1671,7 +1671,7 @@ function App() {
                     event.currentTarget.reset()
                   }}>
                     <label>Account
-                      <select name="user_id" required defaultValue=""><option value="" disabled>Select a user</option>{staffWorkspace.staffUsers.map(user => <option key={user.user_id} value={user.user_id}>{user.email || user.full_name || user.user_id}</option>)}</select>
+                      <select name="user_id" required defaultValue=""><option value="" disabled>Select a user</option>{(staffWorkspace.staffUsers || []).map(user => <option key={user.user_id} value={user.user_id}>{user.email || user.full_name || user.user_id}</option>)}</select>
                     </label>
                     <label>Role
                       <select name="role" defaultValue="manager"><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="password_support">Password support</option><option value="admin">Administrator</option></select>
@@ -1682,7 +1682,7 @@ function App() {
                     <button className="support-submit-button" type="submit" disabled={staffActionBusy || !staffWorkspace.staffUsers.length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
                   </form>
                   <div className="staff-record-list">
-                    {staffWorkspace.staffUsers.filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
+                    {(staffWorkspace.staffUsers || []).filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
                       <strong>{user.email || user.full_name || 'Nexora user'}</strong>
                       <p>{user.roles.join(' · ')}</p>
                     </article>)}
@@ -1706,7 +1706,7 @@ function App() {
                 </div>
               </>}
 
-              {workspace.roles.some(role => ['admin','manager'].includes(role)) && <div className="settings-group staff-admin-tools">
+              {(workspace.roles || []).some(role => ['admin','manager'].includes(role)) && <div className="settings-group staff-admin-tools">
                 <div className="settings-group-heading"><span>ACCOUNT OPERATIONS</span><h3>Customer account status</h3></div>
                 <form className="staff-action-form" onSubmit={event => {
                   event.preventDefault()
@@ -1714,13 +1714,13 @@ function App() {
                   runStaffAction(() => setCustomerAccountStatus(String(values.get('user_id')), String(values.get('status'))), 'Customer account status updated.')
                   event.currentTarget.reset()
                 }}>
-                  <label>Customer<select name="user_id" required defaultValue=""><option value="" disabled>Select a customer</option>{staffWorkspace.accounts.map(account => <option key={account.user_id} value={account.user_id}>{account.account_reference || account.user_id.slice(0,8)} · {account.account_status}</option>)}</select></label>
+                  <label>Customer<select name="user_id" required defaultValue=""><option value="" disabled>Select a customer</option>{(staffWorkspace.accounts || []).map(account => <option key={account.user_id} value={account.user_id}>{account.account_reference || account.user_id.slice(0,8)} · {account.account_status}</option>)}</select></label>
                   <label>New status<select name="status" defaultValue="active"><option value="pending">Pending</option><option value="active">Active</option><option value="restricted">Restricted</option><option value="closed">Closed</option></select></label>
                   <button className="support-submit-button" type="submit" disabled={staffActionBusy}>{staffActionBusy ? 'Saving...' : 'Update account status'}</button>
                 </form>
               </div>}
 
-              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
+              {(workspace.roles || []).some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
                 <div className="settings-group-heading"><span>INVESTMENT OPERATIONS</span><h3>Investment order review</h3></div>
                 {staffWorkspace.orders?.map(order => <article className="staff-record" key={order.id}>
                   <div><strong>{order.investment_products?.name || 'Investment order'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong><p>{formatMoney(order.amount,order.currency)} · Customer {order.user_id.slice(0,8)}</p><small>{new Date(order.created_at).toLocaleString()}</small></div>
@@ -1738,9 +1738,9 @@ function App() {
                 <p className="stock-demo-note">Approval is not trade execution. Executed status is reserved for a verified trading integration.</p>
               </div>}
 
-              {workspace.roles.some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
+              {(workspace.roles || []).some(role => ['admin','manager','cashier'].includes(role)) && <div className="settings-group staff-admin-tools">
                 <div className="settings-group-heading"><span>FINANCE OPERATIONS</span><h3>Withdrawal review queue</h3></div>
-                {staffWorkspace.withdrawals.map(item => <article className="staff-record" key={item.id}>
+                {(staffWorkspace.withdrawals || []).map(item => <article className="staff-record" key={item.id}>
                   <div><strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_',' ').toUpperCase()}</strong><p>Customer {item.user_id.slice(0,8)} · {item.payout_method}</p><p>Destination: {item.payout_details?.destination || 'Not provided'}</p><small>{new Date(item.created_at).toLocaleString()}</small></div>
                   <form onSubmit={event => {
                     event.preventDefault()
@@ -1756,9 +1756,9 @@ function App() {
                 <p className="stock-demo-note">Staff can review requests but cannot mark them paid. Final payout confirmation must come from a verified payment provider.</p>
               </div>}
 
-              {workspace.roles.some(role => ['admin','manager','password_support'].includes(role)) && <div className="settings-group staff-admin-tools">
+              {(workspace.roles || []).some(role => ['admin','manager','password_support'].includes(role)) && <div className="settings-group staff-admin-tools">
                 <div className="settings-group-heading"><span>CUSTOMER CARE</span><h3>Support ticket queue</h3></div>
-                {staffWorkspace.tickets.map(ticket => <article className="staff-record" key={ticket.id}>
+                {(staffWorkspace.tickets || []).map(ticket => <article className="staff-record" key={ticket.id}>
                   <div><strong>{ticket.subject} · {ticket.status.replaceAll('_',' ').toUpperCase()}</strong><p>{ticket.message}</p><small>Customer {ticket.user_id.slice(0,8)} · {new Date(ticket.created_at).toLocaleString()}</small></div>
                   <form onSubmit={event => {
                     event.preventDefault()
@@ -1775,16 +1775,16 @@ function App() {
 
               <div className="settings-group">
                 <div className="settings-group-heading"><span>CUSTOMER DIRECTORY</span><h3>Recent customer accounts</h3></div>
-                {staffWorkspace.customers.map(customer => {
+                {(staffWorkspace.customers || []).map(customer => {
                   const account = staffWorkspace.accounts.find(item => item.user_id === customer.user_id)
                   return <article className="support-contact-item" key={customer.user_id}>
                     <strong>{customer.full_name || 'Nexora customer'}</strong>
                     <p>{account?.account_reference || 'Account reference pending'} · {account?.account_status || 'Status pending'} · {(customer.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</p>
                     <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
-                    {staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
-                    {workspace.roles.includes('password_support') && staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
+                    {(staffWorkspace.contacts || []).find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
+                    {(workspace.roles || []).includes('password_support') && (staffWorkspace.contacts || []).find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
                     
-                    {workspace.roles.includes('admin') && customer.tier3_status === 'pending' && <div className="tier-admin-review">
+                    {(workspace.roles || []).includes('admin') && customer.tier3_status === 'pending' && <div className="tier-admin-review">
                       <strong>Tier 3 verification pending</strong>
                       <div className="tier-document-links">
                         {customer.identity_document_url && <a href={customer.identity_document_url} target="_blank" rel="noreferrer">View identity document</a>}
@@ -1797,7 +1797,7 @@ function App() {
                       </form>
                     </div>}
 
-                    {workspace.roles.includes('admin') && account && <form className="staff-action-form" onSubmit={event => {
+                    {(workspace.roles || []).includes('admin') && account && <form className="staff-action-form" onSubmit={event => {
                       event.preventDefault()
                       const values = new FormData(event.currentTarget)
                       const amount = Number(values.get('amount'))
@@ -1879,7 +1879,7 @@ function App() {
 
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
-                {workspace.tickets.length ? workspace.tickets.map(ticket => (
+                {workspace.tickets.length ? (workspace.tickets || []).map(ticket => (
                   <article className="support-contact-item" key={ticket.id}>
                     <strong>{ticket.subject} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
                     <p>{ticket.message}</p>
