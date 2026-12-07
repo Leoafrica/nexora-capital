@@ -124,10 +124,34 @@ function WorldCurrencyOverview() {
     })}
   </div>
 }
-function NexoraSupportAssistant({ userId, onTicketCreated }) {
+function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
+  const activeTicket = tickets.find(ticket =>
+    ['open','in_progress','waiting_customer'].includes(ticket.status) &&
+    new Date(ticket.last_activity_at || ticket.updated_at || ticket.created_at).getTime() > Date.now() - 2 * 60 * 60 * 1000
+  ) || null
   const [question, setQuestion] = useState('')
-  const [messages, setMessages] = useState([{ role: 'assistant', text: 'Welcome to Nexora Support. Choose a topic below or send us your question. I can guide you through common account services, and every message is also sent to our team.' }])
+  const [currentTicket, setCurrentTicket] = useState(activeTicket)
+  const [messages, setMessages] = useState(() => activeTicket?.support_ticket_messages?.length
+    ? activeTicket.support_ticket_messages.map(item => ({ role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message }))
+    : [{ role: 'assistant', text: 'Welcome to Nexora Support. Choose a topic below or send us your question. I can guide you through common account services, and your message will be added to a support conversation for our team.' }])
   const [sending, setSending] = useState(false)
+  useEffect(() => {
+    setCurrentTicket(activeTicket)
+    setMessages(activeTicket?.support_ticket_messages?.length
+      ? activeTicket.support_ticket_messages.map(item => ({ role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message }))
+      : [{ role: 'assistant', text: 'Welcome to Nexora Support. Choose a topic below or send us your question. I can guide you through common account services, and your message will be added to a support conversation for our team.' }])
+  }, [activeTicket?.id, activeTicket?.last_activity_at, activeTicket?.support_ticket_messages?.length])
+  useEffect(() => {
+    if (!currentTicket?.id) return
+    const refreshMessages = async () => {
+      const { data, error } = await supabase.from('support_ticket_messages').select('id,sender_role,message,created_at').eq('ticket_id', currentTicket.id).order('created_at', { ascending: true })
+      if (!error) setMessages((data || []).map(item => ({ role: item.sender_role === 'customer' ? 'customer' : 'staff', text: item.message })))
+    }
+    const channel = supabase.channel('customer-support-' + currentTicket.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_ticket_messages', filter: 'ticket_id=eq.' + currentTicket.id }, refreshMessages)
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [currentTicket?.id])
   const answerFor = (value) => {
     const q = value.toLowerCase()
     if (/deposit|fund|pay in|add money|payment/.test(q)) return 'To make a deposit, open Deposits, enter the amount and select a payment method. Submit your request and wait for staff to provide payment instructions. Follow those instructions and submit your payment reference. Your account is credited only after staff verify the payment.'
@@ -135,7 +159,7 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
     if (/invest|investment|plan|bitcoin|gold|real estate|equity/.test(q)) return 'Open Invest to review the available plans, enter your intended amount and select a duration of at least 12 months. The current minimum request is USD 100. The plan and risk level that may suit you will depend on your goals and what you discuss with a Nexora agent. If you prefer a lower-risk option, tell the agent so you can discuss the available choices. Your request is sent to the Nexora team for review. Approval does not itself execute a trade or guarantee returns.'
     if (/register|sign ?up|login|log in|account|approval|activate/.test(q)) return 'Create your customer account using the registration form, then sign in. New accounts may remain Pending until an administrator reviews and activates them. If you cannot access your account, use the password reset option on the sign-in screen.'
     if (/portfolio|holding|market|stock|price|quote|balance/.test(q)) return 'Open My Portfolio to review your account information and portfolio records. Open Stock Markets to browse available instruments and displayed quotes. Some market prices may be delayed or unavailable. Contact staff if an account record looks incorrect.'
-    if (/ticket|support|staff|human|agent|complaint/.test(q)) return 'Your message has been submitted to the Nexora support team. Keep the Support ID displayed with this reply so you can refer to your request.'
+    if (/ticket|support|staff|human|agent|complaint/.test(q)) return 'Your message has been added to your support conversation. A team member can follow up under the same Support ID.'
     if (/password|otp|security|scam|fraud/.test(q)) return 'For your security, never share your password, one-time passcode (OTP), full card details or account recovery codes. Nexora support does not need your password or OTP to investigate a request.'
     return 'I do not have a verified answer for that question yet. Our support team will review your message and follow up. Please do not include passwords or OTPs.'
   }
@@ -148,12 +172,9 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
     setQuestion('')
     setMessages(current => [...current, { role: 'customer', text }])
     try {
-      const ticket = await submitSupportTicket({
-        userId,
-        subject: ('Support: ' + text).slice(0, 120),
-        message: 'Customer message:\n' + text + '\n\nAutomated assistant response:\n' + answer,
-      })
-      setMessages(current => [...current, { role: 'assistant', text: answer + '\n\nSent to our support team · Support ID: ' + (ticket.ticket_number || ticket.id) }])
+      const ticket = await submitSupportTicket({ userId, subject: ('Support: ' + text).slice(0, 120), message: text })
+      setCurrentTicket(previous => ({ ...previous, id: ticket.id, ticket_number: ticket.ticket_number, status: ticket.status, last_activity_at: new Date().toISOString() }))
+      setMessages(current => [...current, { role: 'assistant', text: answer + '\\n\\nSupport ID: ' + (ticket.ticket_number || ticket.id) }])
       if (onTicketCreated) await onTicketCreated()
     } catch (error) {
       setMessages(current => [...current, { role: 'assistant', text: 'Your message could not be submitted. Please try again. ' + (error.message || '') }])
@@ -166,12 +187,13 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
       <span className="nexora-ai-secure">SUPPORT DESK</span>
     </div>
     <div className="nexora-ai-response"><span className="nexora-ai-response-icon">◷</span><div><strong>Typical response time: 2 minutes–1 hour</strong><small>In some cases, our team may take up to 24 hours to reply.</small></div></div>
+    {currentTicket?.ticket_number && <div className="nexora-ai-ticket">Active conversation · {currentTicket.ticket_number} · Closes after 2 hours without a message</div>}
     <div className="nexora-ai-topics-label">QUICK HELP <span>Select a topic to get started</span></div>
     <div className="nexora-ai-topics">{['Deposits','Withdrawals','Investments','Account access'].map((item,index) => <button type="button" key={item} onClick={() => setQuestion(['How do I make a deposit?','How do I request a withdrawal?','How do investments work?','How do I activate my account?'][index])}>{item}</button>)}</div>
     <div className="nexora-ai-chat-label">YOUR CONVERSATION</div>
-    <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}><span className="nexora-ai-message-label">{item.role === 'customer' ? 'YOU' : 'NEXORA SUPPORT'}</span><span>{item.text}</span></div>)}</div>
+    <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}><span className="nexora-ai-message-label">{item.role === 'customer' ? 'YOU' : item.role === 'staff' ? 'NEXORA TEAM' : 'NEXORA SUPPORT'}</span><span>{item.text}</span></div>)}</div>
     <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Write your message here..." aria-label="Write a support message" /><button type="submit" disabled={!question.trim() || sending}>{sending ? 'Sending…' : 'Send message'}</button></form>
-    <p className="nexora-ai-disclaimer"><span>▣</span> Every message creates a support ticket for staff review, including questions answered by the automated guide. Never share your password or OTP.</p>
+    <p className="nexora-ai-disclaimer"><span>▣</span> Messages stay in the same Support ID while the conversation is active. It closes after 2 hours without a customer or staff message. Never share your password or OTP.</p>
   </section>
 }
 function App() {
