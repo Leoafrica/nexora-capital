@@ -725,14 +725,14 @@ function App() {
                   <div className="portfolio-orders-list">
                     {workspace.orders.slice(0,5).map(order => (
                       <article className="portfolio-order-row" key={order.id}>
-                        <div><strong>{order.investment_products?.name || 'Investment request'}</strong><small>{new Date(order.created_at).toLocaleDateString()}</small></div>
+                        <div><strong>{order.investment_products?.name || order.market_instruments?.name || order.market_instruments?.symbol || 'Investment request'}</strong><small>{new Date(order.created_at).toLocaleDateString()}</small></div>
                         <strong>{formatMoney(order.amount, order.currency)}</strong>
                         <span className={`portfolio-order-status status-${order.status}`}>{order.status.replaceAll('_',' ')}</span>
                       </article>
                     ))}
                   </div>
                 ) : (
-                  <div className="portfolio-activity-empty">No investment requests yet. Your submitted requests and their review status will appear here.</div>
+                  <div className="portfolio-activity-empty">No investment requests yet. Your submitted product and market requests, with their review status, will appear here.</div>
                 )}
               </div>
               <p className="portfolio-disclaimer">Portfolio figures are calculated from records in your account. Market values and profit/loss are shown only when current quote data is available. Investment values can rise or fall.</p>
@@ -794,7 +794,8 @@ function App() {
             <section className="dash-panel inner-page">
               <span>GLOBAL MARKETS</span>
               <h3>Explore stock markets</h3>
-              <p>Explore investment opportunities across global markets. Select your preferred investment currency.</p>
+              <p>Explore market instruments and send the amount you would like the investment team to review.</p>
+              {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
               <div className="market-overview">
                 <div className="market-overview-heading">
                   <div>
@@ -916,6 +917,27 @@ function App() {
                             setWorkspace(await loadCustomerWorkspace(session.user.id))
                           } catch (error) { setWorkspaceError(error.message || 'Watchlist could not be updated.') }
                         }}>{saved ? 'Remove from watchlist' : 'Add to watchlist'}</button>
+                        <form className="staff-action-form" onSubmit={async event => {
+                          event.preventDefault()
+                          const form = event.currentTarget
+                          const values = new FormData(form)
+                          setOrderBusy(true)
+                          setOrderMessage('')
+                          try {
+                            await submitInvestmentOrder({ userId: session.user.id, instrumentId: instrument.id, amount: Number(values.get('amount')), currency: instrument.currency, note: String(values.get('note') || ''), orderType: 'buy' })
+                            setWorkspace(await loadCustomerWorkspace(session.user.id))
+                            setOrderMessage('Your market investment request has been sent to our team. It remains pending review; no trade or account debit has taken place.')
+                            form.reset()
+                          } catch (error) {
+                            setOrderMessage(error.message || 'Your market request could not be submitted.')
+                          } finally {
+                            setOrderBusy(false)
+                          }
+                        }}>
+                          <label>Amount to invest ({instrument.currency})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
+                          <label>Note for staff (optional)<input name="note" maxLength="500" placeholder="Add any instructions for the team" /></label>
+                          <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Sending request…' : workspace.account?.account_status === 'active' ? 'Send investment request' : 'Account activation required'}</button>
+                        </form>
                       </article>
                     })}
                     {!workspace.instruments.length && <div className="empty-activity">The market catalogue is being configured. Instruments added by Nexora administrators will appear here.</div>}
