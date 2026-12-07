@@ -31,11 +31,12 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('investment_products').select('*').eq('is_published', true).order('created_at', { ascending: false }),
     supabase.from('investment_orders').select('*, investment_products(name)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
+    supabase.rpc('get_total_balance'),
     supabase.rpc('get_available_balance'),
     supabase.from('market_instruments').select('*, market_quotes(price,change_percent,as_of,source,is_delayed)').eq('is_active', true).order('symbol'),
     supabase.from('watchlists').select('*, market_instruments(name,symbol,exchange,currency)').eq('user_id', userId).order('created_at', { ascending: false }),
   ])
-  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders, balance, instruments, watchlist] = requests
+  const [profile, account, positions, transactions, withdrawals, tickets, notifications, announcements, roles, products, orders, totalBalance, balance, instruments, watchlist] = requests
   for (const result of requests) if (result.error) throw result.error
   return {
     profile: profile.data,
@@ -49,6 +50,7 @@ export async function loadCustomerWorkspace(userId) {
     roles: (roles.data || []).map(item => item.role),
     products: products.data || [],
     orders: orders.data || [],
+    totalBalance: Number(totalBalance.data || 0),
     availableBalance: Number(balance.data || 0),
     instruments: instruments.data || [],
     watchlist: watchlist.data || [],
