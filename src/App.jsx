@@ -116,7 +116,7 @@ function WorldCurrencyOverview() {
         <h4>{market.index}</h4>
         <p>{market.description}</p>
         <div className="equity-currency-rate">
-          <strong>{rate != null ? `1 USD = ${Number(rate).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${market.code}` : loading ? 'Loading exchange rate…' : 'Exchange rate unavailable'}</strong>
+          <strong>{rate != null ? (market.base ? '1 USD = 1 USD' : `1 ${market.code} = ${(1 / Number(rate)).toLocaleString('en-US', { maximumFractionDigits: 6 })} USD`) : loading ? 'Loading exchange rate…' : 'Exchange rate unavailable'}</strong>
           <small>{market.currency} · {rate != null ? `Reference rate · ${market.base ? 'Base currency' : rateDate || 'Latest available'}` : error ? 'Please try again later' : 'Daily reference rate'}</small>
         </div>
         <small>Equity index · Quote availability may vary</small>
