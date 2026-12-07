@@ -2325,3 +2325,94 @@ button {
 /* Consistent in-app back navigation */
 .dash-heading-group{display:flex;align-items:center;gap:14px}.dash-back-button{border:1px solid #e3e7ed;background:#fff;color:#34445a;border-radius:8px;padding:9px 13px;font-size:12px;font-weight:700;white-space:nowrap}.dash-back-button:hover{border-color:#b99555;color:#92713b}
 @media(max-width:600px){.dash-heading-group{gap:9px}.dash-back-button{padding:8px 10px;font-size:11px}}
+
+
+/* NEXORA MARKETPLACE REFINEMENT */
+.market-page { overflow: hidden; }
+.market-page-header {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  padding:26px; border-radius:16px; color:#fff;
+  background:linear-gradient(125deg,#14243b 0%,#203b5b 62%,#294565 100%);
+  position:relative; overflow:hidden;
+}
+.market-page-header:after {
+  content:""; position:absolute; width:210px; height:210px; right:45px; top:-125px;
+  border:1px solid rgba(215,184,117,.24); border-radius:50%;
+  box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.02);
+}
+.market-page-header > div:first-child { position:relative; z-index:1; max-width:600px; }
+.market-page-eyebrow { color:#dfc58d; font-size:10px; font-weight:800; letter-spacing:1.7px; }
+.market-page-header h3 { color:#fff; font-size:clamp(23px,3vw,30px); margin:9px 0 8px; letter-spacing:-.5px; }
+.market-page-header p { color:#d0d9e5; font-size:13px; line-height:1.7; margin:0; max-width:540px; }
+.market-page-mark {
+  position:relative; z-index:1; flex:0 0 58px; width:58px; height:58px; display:grid; place-items:center;
+  border:1px solid rgba(222,194,136,.55); border-radius:15px; color:#e2c68e;
+  font:700 27px Georgia,serif; background:rgba(255,255,255,.06);
+}
+.market-data-disclaimer {
+  display:flex; align-items:center; gap:8px; margin:14px 0 8px; padding:11px 13px;
+  border:1px solid #e8e4d9; border-radius:9px; background:#fbfaf7; color:#657185;
+  font-size:11px; font-weight:600;
+}
+.market-data-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#c49a4b; }
+.market-overview { margin-top:24px; }
+.global-market-grid { grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; }
+.global-market-card { min-height:145px; border-radius:13px; padding:17px; box-shadow:0 3px 12px rgba(22,35,54,.035); }
+.global-market-card h4 { font-size:18px; letter-spacing:-.25px; }
+.global-market-card small { color:#8a744b; line-height:1.5; }
+.stock-category-section { padding:22px; border:1px solid #e9e7e1; border-radius:15px; background:#fff; }
+.stock-category-section + .stock-category-section { margin-top:18px; }
+.stock-category-section > p { line-height:1.65; }
+.stock-category-card { min-height:88px; border-radius:11px; background:#fbfcfd; }
+.stock-category-card.selected { background:#f8f4ea; }
+.selected-category-info { background:#f7f8fa; }
+.stock-listings { margin-top:22px; }
+.stock-listings-heading h3 { font-size:18px; }
+.stock-list { gap:11px; }
+.stock-list-card {
+  border-radius:13px; padding:16px; box-shadow:0 3px 12px rgba(22,35,54,.035);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.stock-list-card:hover { border-color:#d3c29e; box-shadow:0 8px 20px rgba(22,35,54,.07); }
+.stock-company-info > strong { border-radius:12px; letter-spacing:.2px; }
+.instrument-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px 18px; }
+.instrument-card .stock-company-info { grid-column:1; }
+.instrument-card .instrument-quote { grid-column:2; grid-row:1; text-align:right; }
+.instrument-quote span { display:block; color:#17243a; font-size:14px; font-weight:750; }
+.instrument-quote small { display:block; margin-top:4px; color:#8993a2; font-size:10px; font-weight:500; }
+.watchlist-action {
+  grid-column:1 / -1; justify-self:start; border:0; padding:0; background:transparent;
+  color:#9a7839; font:700 11px inherit; cursor:pointer;
+}
+.market-request-form {
+  grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px; padding:15px; border-radius:11px; background:#f7f8fa; border:1px solid #edf0f3;
+}
+.market-request-form label { display:flex; flex-direction:column; gap:7px; color:#526075; font-size:11px; font-weight:700; }
+.market-request-form input {
+  width:100%; min-width:0; padding:11px 12px; border:1px solid #dfe4eb; border-radius:8px;
+  background:#fff; color:#17243a; font:inherit; font-size:12px; outline:none;
+}
+.market-request-form input:focus { border-color:#b99a5b; box-shadow:0 0 0 3px rgba(185,154,91,.12); }
+.optional-label { color:#9aa2ae; font-weight:500; }
+.market-request-button {
+  grid-column:1 / -1; justify-self:start; min-height:40px; padding:0 17px;
+  border:0; border-radius:8px; background:#172b45; color:#fff; font-size:11px; font-weight:750; cursor:pointer;
+}
+.market-request-button:hover:not(:disabled) { background:#254364; }
+.market-request-button:disabled { opacity:.55; cursor:not-allowed; }
+.market-watchlist-section .support-contact-item { margin-top:10px; border-radius:10px; }
+@media (max-width:600px) {
+  .market-page-header { padding:21px 18px; }
+  .market-page-mark { flex-basis:46px; width:46px; height:46px; font-size:22px; }
+  .stock-category-section { padding:16px; }
+  .instrument-card { grid-template-columns:minmax(0,1fr) auto; gap:12px; }
+  .market-request-form { grid-template-columns:1fr; }
+  .market-request-button { width:100%; }
+  .global-market-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .global-market-card { padding:14px; min-height:138px; }
+}
+@media (max-width:390px) {
+  .global-market-grid { grid-template-columns:1fr; }
+  .market-page-mark { display:none; }
+}
