@@ -498,7 +498,7 @@ function App() {
                 <article className="dash-stat">
                   <span>AVAILABLE BALANCE</span>
                   <h2>{workspace.account?.account_status === 'active' ? formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD') : '—'}</h2>
-                  <small>{workspace.account?.account_status === 'active' ? 'Settled ledger balance' : 'Available after account activation'}</small>
+                  <small>{workspace.account?.account_status === 'active' ? 'After open withdrawal requests' : 'Available after account activation'}</small>
                 </article>
                 <article className="dash-stat">
                   <span>TOTAL INVESTED</span>
@@ -1006,8 +1006,8 @@ function App() {
               <div className="me-section-label">ACCOUNT OVERVIEW</div>
               <div className="me-balance-card">
                 <div><span>Total Balance</span><button type="button" className="me-eye-button" aria-label={balanceVisible ? 'Hide balance' : 'Show balance'} onClick={() => setBalanceVisible(value => !value)}>{balanceVisible ? '◉' : '◉̸'}</button></div>
-                <strong>{balanceVisible ? (workspace.account?.account_status === 'active' ? formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD') : '—') : '••••••'}</strong>
-                <small>›</small>
+                <strong>{balanceVisible ? (workspace.account?.account_status === 'active' ? formatMoney(workspace.totalBalance, workspace.account?.account_currency || 'USD') : '—') : '••••••'}</strong>
+                <small>{balanceVisible && workspace.account?.account_status === 'active' ? `Available to withdraw: ${formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD')}` : '›'}</small>
               </div>
 
               <div className="me-section-label">QUICK ACCESS</div>
