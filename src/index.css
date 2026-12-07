@@ -2451,3 +2451,14 @@ button {
  .instrument-card { padding: 14px 12px; }
  .instrument-quote span { font-size: 14px; }
 }
+
+
+/* World market overview: compact two-column market blocks on mobile */
+@media (max-width: 390px) {
+  .global-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .global-market-card { min-width: 0; min-height: 132px; padding: 12px; border-radius: 12px; }
+  .global-market-card > span { display: block; font-size: 10px; line-height: 1.35; }
+  .global-market-card h4 { margin: 11px 0 5px; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+  .global-market-card p { margin-bottom: 10px; font-size: 10px; line-height: 1.4; }
+  .global-market-card small { padding-top: 8px; font-size: 9px; line-height: 1.35; }
+}
