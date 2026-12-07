@@ -1,5 +1,23 @@
 import { supabase } from './supabase'
 
+export async function uploadCustomerProfilePhoto({ userId, file, previousPath }) {
+  if (!file) throw new Error('Choose an image first.')
+  const allowed = ['image/jpeg', 'image/png', 'image/webp']
+  if (!allowed.includes(file.type)) throw new Error('Use a JPG, PNG or WebP image.')
+  if (file.size > 5 * 1024 * 1024) throw new Error('Your profile photo must be 5 MB or smaller.')
+  const extension = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : 'webp'
+  const path = `${userId}/profile-${Date.now()}.${extension}`
+  const { error: uploadError } = await supabase.storage.from('profile-photos').upload(path, file, { upsert: false, contentType: file.type, cacheControl: '3600' })
+  if (uploadError) throw uploadError
+  const { error: updateError } = await supabase.from('profiles').update({ avatar_path: path, updated_at: new Date().toISOString() }).eq('user_id', userId)
+  if (updateError) {
+    await supabase.storage.from('profile-photos').remove([path])
+    throw updateError
+  }
+  if (previousPath && previousPath.startsWith(`${userId}/`)) await supabase.storage.from('profile-photos').remove([previousPath])
+  return supabase.storage.from('profile-photos').getPublicUrl(path).data.publicUrl
+}
+
 export async function loadCustomerWorkspace(userId) {
   const requests = await Promise.all([
     supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle(),
