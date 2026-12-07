@@ -2203,3 +2203,13 @@ button {
   color: #c5a46d;
   font-size: 22px;
 }
+
+.dash-profile-initials {
+  margin-left: auto;
+  color: #c5a46d;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.dash-profile-chevron {
+  margin-left: 8px;
+}
