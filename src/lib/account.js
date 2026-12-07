@@ -234,6 +234,9 @@ export async function updateCustomerProfile({ userId, fullName, phone, countryCo
 export async function submitCustomerTierDetails({ userId, dateOfBirth, residentialAddress, identityFile, proofFile }) {
   const { data: existing, error: readError } = await supabase.from('profiles').select('identity_document_path,proof_of_address_path').eq('user_id', userId).single()
   if (readError) throw readError
+  const wantsDocuments = Boolean(identityFile?.size || proofFile?.size)
+  if (wantsDocuments && !(identityFile?.size || existing.identity_document_path)) throw new Error('Please provide both identity and proof-of-address documents.')
+  if (wantsDocuments && !(proofFile?.size || existing.proof_of_address_path)) throw new Error('Please provide both identity and proof-of-address documents.')
   const allowed = ['application/pdf', 'image/jpeg', 'image/png']
   const upload = async (file, kind) => {
     if (!file || !file.size) return null
@@ -249,8 +252,6 @@ export async function submitCustomerTierDetails({ userId, dateOfBirth, residenti
     upload(identityFile, 'identity'),
     upload(proofFile, 'address-proof'),
   ])
-  if ((identityPath || proofPath) && !(identityPath || existing.identity_document_path) ) throw new Error('Please provide both identity and proof-of-address documents.')
-  if ((identityPath || proofPath) && !(proofPath || existing.proof_of_address_path)) throw new Error('Please provide both identity and proof-of-address documents.')
   const update = {
     date_of_birth: dateOfBirth || null,
     residential_address: residentialAddress.trim(),
