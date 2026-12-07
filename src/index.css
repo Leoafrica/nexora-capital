@@ -2203,3 +2203,58 @@ button {
   outline: 2px solid #c5a46d;
   outline-offset: 3px;
 }
+
+
+/* Refined My Account presentation */
+.me-page{gap:14px;max-width:760px;padding-bottom:12px}
+.me-profile-header{padding:15px 17px;min-height:88px;border:1px solid #e9edf2;border-radius:18px;background:#fff;box-shadow:0 4px 16px rgba(18,35,58,.035)}
+.me-avatar{box-shadow:0 0 0 4px #f6f2e9}
+.me-profile-copy{gap:6px}
+.me-profile-copy>strong{font-size:16px;line-height:1.25}
+.me-tier-badge{padding:5px 10px;font-size:9px;letter-spacing:.8px}
+.me-header-actions button{border:1px solid #edf0f4;box-shadow:none;transition:background .18s ease,border-color .18s ease}
+.me-header-actions button:hover{background:#f7f4ed;border-color:#e7d7b4}
+.me-section-label{margin:3px 2px -7px;color:#8490a0;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.me-balance-card{min-height:112px;align-items:flex-start;flex-wrap:wrap;gap:7px 10px;padding:19px 20px;border:1px solid #263d5e;border-radius:17px;background:linear-gradient(118deg,#142641 0%,#203958 100%);box-shadow:0 8px 20px rgba(20,38,65,.12);color:#fff}
+.me-balance-card>div{width:100%;color:#d8e0ea;font-size:12px;font-weight:500;letter-spacing:.2px}
+.me-eye-button{width:26px;height:26px;background:rgba(255,255,255,.12);color:#f1d69d}
+.me-balance-card>strong{margin:0 auto 0 0;color:#fff;font-size:25px;font-weight:700;letter-spacing:.2px;line-height:1.25}
+.me-balance-card>small{align-self:flex-end;margin-left:auto;color:#d6b56e;font-size:22px;line-height:1}
+.me-quick-actions{gap:5px;padding:13px 8px 11px;border:1px solid #e9edf2;border-radius:17px;box-shadow:0 4px 16px rgba(18,35,58,.03)}
+.me-quick-actions button{min-height:86px;gap:8px;border-radius:12px;transition:background .18s ease}
+.me-quick-actions button:hover{background:#faf8f3}
+.me-quick-actions button span{width:46px;height:46px;border-radius:14px;background:#f3efe5;color:#8a6a32;font-size:21px}
+.me-quick-actions button strong{color:#455267;font-size:10px;font-weight:650;line-height:1.25}
+.me-promo-card{padding:14px 15px;border-radius:15px;box-shadow:0 4px 14px rgba(20,35,55,.035)}
+.me-promo-icon{width:39px;height:39px;border-radius:12px}
+.me-promo-card strong{font-size:12px;line-height:1.3}
+.me-promo-card small{font-size:10px;line-height:1.35}
+.me-menu-list{padding:3px 15px;border:1px solid #e9edf2;border-radius:17px;box-shadow:0 4px 16px rgba(18,35,58,.03)}
+.me-menu-list button{min-height:59px;gap:13px;padding:9px 2px;border-bottom-color:#f0f2f5;transition:background .15s ease}
+.me-menu-list button:hover{background:#faf9f6}
+.me-menu-list button>span{width:30px;flex-basis:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#f4f1e9;color:#8b6d38;font-size:17px}
+.me-menu-list button>strong{color:#27364b;font-size:12px;font-weight:600}
+.me-menu-list button>b{font-size:20px;color:#aeb6c1}
+.me-menu-list .me-signout-row{margin-top:2px}
+.me-menu-list .me-signout-row>span{background:#fbf0ee;color:#a35c52}
+.me-menu-list .me-signout-row>strong{color:#a35c52}
+.me-details-section{gap:13px;padding:16px;border:1px solid #e9edf2;border-radius:18px;background:#fff;box-shadow:0 4px 16px rgba(18,35,58,.03)}
+.me-details-section .auth-text-button{align-self:flex-start}
+.me-details-section .settings-group{margin:0}
+.me-details-section .account-details-grid{gap:10px}
+.me-details-section .account-detail-card{border-radius:12px;background:#fafbfc}
+@media(max-width:600px){
+ .me-page{gap:12px}
+ .me-profile-header{min-height:78px;padding:12px 13px;border-radius:15px}
+ .me-avatar{width:54px;height:54px;flex-basis:54px}
+ .me-profile-copy>strong{font-size:14px;max-width:175px}
+ .me-balance-card{min-height:104px;padding:16px;border-radius:15px}
+ .me-balance-card>strong{font-size:23px}
+ .me-quick-actions{padding:10px 5px 8px;border-radius:15px}
+ .me-quick-actions button{min-height:78px}
+ .me-quick-actions button span{width:42px;height:42px;border-radius:13px}
+ .me-menu-list{padding:2px 12px;border-radius:15px}
+ .me-menu-list button{min-height:56px;gap:10px}
+ .me-menu-list button>strong{font-size:11px}
+ .me-details-section{padding:13px;border-radius:15px}
+}
