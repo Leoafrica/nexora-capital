@@ -164,7 +164,7 @@ function NexoraSupportAssistant({ userId, onTicketCreated }) {
     <div className="nexora-ai-topics">{['How do I deposit?','How do I withdraw?','How do investments work?','How do I activate my account?'].map(item => <button type="button" key={item} onClick={() => { setQuestion(item); }}>{item}</button>)}</div>
     <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}>{item.text}</div>)}</div>
     <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about deposits, withdrawals, investments..." aria-label="Ask Nexora support" /><button type="submit" disabled={!question.trim() || sending}>{sending ? 'Sending…' : 'Ask'}</button></form>
-    <p className="nexora-ai-disclaimer">Every message is recorded as a staff support ticket, including questions answered by the automated guide. Never include passwords or OTPs.</p>
+    <p className="nexora-ai-disclaimer">Every message is recorded as a staff support ticket, including questions answered by the automated guide. Our team typically replies within 2 minutes to 1 hour. In some cases, it may take up to 24 hours. You will receive a Support ID for follow-up. Never include passwords or OTPs.</p>
   </section>
 }
 
@@ -1913,7 +1913,7 @@ function App() {
             <section className="dash-panel inner-page">
               <span>CUSTOMER CARE</span>
               <h3>Support</h3>
-              <p>Send a message to the Nexora support team. The automated guide will respond where it can, and every message is also recorded for staff follow-up.</p>
+              <p>Send a message to the Nexora support team. The automated guide will respond where it can, and every message is also recorded for staff follow-up.</p><p className="settings-privacy-note"><strong>Response time:</strong> Our team typically replies within 2 minutes to 1 hour. In some cases, it may take up to 24 hours.</p>
               <NexoraSupportAssistant userId={session.user.id} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
