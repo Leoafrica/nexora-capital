@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 128" role="img" aria-labelledby="title desc">
+  <title id="title">Nexora Capital &amp; Investments</title>
+  <desc id="desc">Nexora Capital &amp; Investments gold monogram and navy wordmark.</desc>
+  <rect x="0" y="0" width="128" height="128" rx="22" fill="#12233d"/>
+  <path d="M34 96V32h17l27 37V32h17v64H78L51 59v37z" fill="#d6b56e"/>
+  <path d="M24 111h80" stroke="#d6b56e" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <text x="154" y="68" fill="#12233d" font-family="Georgia, 'Times New Roman', serif" font-size="43" font-weight="700" letter-spacing="4">NEXORA</text>
+  <text x="157" y="98" fill="#a88747" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="3.2">CAPITAL &amp; INVESTMENTS</text>
+</svg>
