@@ -848,59 +848,6 @@ function App() {
                   </article>
                 </div>
 
-                <section className="stock-category-section">
-                  <span className="category-eyebrow">EXPLORE BY INDUSTRY</span>
-                  <h3>Stock categories</h3>
-                  <p>Choose an industry to explore its investment opportunities.</p>
-
-                  <div className="stock-category-grid">
-                    {STOCK_CATEGORIES.map(category => (
-                      <button
-                        key={category.id}
-                        className={`stock-category-card ${selectedCategory === category.id ? 'selected' : ''}`}
-                        onClick={() => setSelectedCategory(category.id)}
-                      >
-                        <span className="category-icon">{category.icon}</span>
-                        <span>{category.name}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="selected-category-info">
-                    Selected industry: <strong>{STOCK_CATEGORIES.find(category => category.id === selectedCategory)?.name}</strong>
-                  </div>
-
-                  <div className="stock-listings">
-                    <div className="stock-listings-heading">
-                      <div>
-                        <span>COMPANY DIRECTORY</span>
-                        <h3>Explore companies</h3>
-                      </div>
-                      <span className="market-status">BROWSE LISTINGS</span>
-                    </div>
-
-                    <div className="stock-list">
-                      {STOCKS.filter(stock => stock.category === selectedCategory).map(stock => (
-                        <article className="stock-list-card" key={stock.symbol}>
-                          <div className="stock-company-info">
-                            <strong>{stock.symbol}</strong>
-                            <div>
-                              <h4>{stock.name}</h4>
-                              <span>{stock.exchange}</span>
-                            </div>
-                          </div>
-                          <div className="stock-currency">
-                            <span>{stock.market}</span>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-
-                    <p className="stock-demo-note">
-                      Browse the sector directory above. Verified quotes appear in the connected instruments list when the market-data provider returns them. Company listings are for reference and do not represent an executed trade.
-                    </p>
-                  </div>
-                </section>
 
                 <section className="stock-category-section">
                   <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
