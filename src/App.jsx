@@ -294,6 +294,10 @@ function App() {
   const accountCurrency = workspace.account?.account_currency || 'USD'
 
   useEffect(() => {
+    if (active !== 'My Account') setAccountSection('menu')
+  }, [active])
+
+  useEffect(() => {
     if (active === 'Settings' && session) {
       loadMfaFactors().catch(error => setMfaError(error.message || 'Could not load authenticator status.'))
     }
@@ -1006,7 +1010,7 @@ function App() {
 
               <div className="me-quick-actions">
                 <button type="button" onClick={() => setActive('Transactions')}><span>▤</span><strong>Transactions</strong></button>
-                <button type="button" onClick={() => document.getElementById('nexora-tier-panel')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>◷</span><strong>Account Limits</strong></button>
+                <button type="button" onClick={() => setAccountSection('verification')}><span>◷</span><strong>Account Limits</strong></button>
                 <button type="button" onClick={() => setActive('Settings')}><span>⬟</span><strong>Security Center</strong></button>
               </div>
 
