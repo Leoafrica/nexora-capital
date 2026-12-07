@@ -67,6 +67,7 @@ function App() {
   const [withdrawalMessage, setWithdrawalMessage] = useState('')
   const [selectedWithdrawalMethod, setSelectedWithdrawalMethod] = useState('bank_transfer')
   const [selectedDepositMethod, setSelectedDepositMethod] = useState('')
+  const [balanceVisible, setBalanceVisible] = useState(false)
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
   const [tierMessage, setTierMessage] = useState('')
@@ -958,10 +959,53 @@ function App() {
           )}
 
           {active === 'My Account' && (
-            <section className="dash-panel inner-page">
+            <section className="me-page">
+              <div className="me-profile-header">
+                <div className="me-avatar">{initials}</div>
+                <div className="me-profile-copy">
+                  <strong>{displayName}</strong>
+                  <span className="me-tier-badge">{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</span>
+                </div>
+                <div className="me-header-actions">
+                  <button type="button" aria-label="Support" onClick={() => setActive('Support')}>♧</button>
+                  <button type="button" aria-label="Settings" onClick={() => setActive('Settings')}>⚙</button>
+                </div>
+              </div>
+
+              <div className="me-balance-card">
+                <div><span>Total Balance</span><button type="button" className="me-eye-button" aria-label={balanceVisible ? 'Hide balance' : 'Show balance'} onClick={() => setBalanceVisible(value => !value)}>{balanceVisible ? '◉' : '◉̸'}</button></div>
+                <strong>{balanceVisible ? (workspace.account?.account_status === 'active' ? formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD') : '—') : '••••••'}</strong>
+                <small>›</small>
+              </div>
+
+              <div className="me-quick-actions">
+                <button type="button" onClick={() => setActive('Transactions')}><span>▤</span><strong>Transactions</strong></button>
+                <button type="button" onClick={() => document.getElementById('nexora-tier-panel')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>◷</span><strong>Account Limits</strong></button>
+                <button type="button" onClick={() => setActive('Settings')}><span>⬟</span><strong>Security Center</strong></button>
+              </div>
+
+              {(workspace.profile?.account_tier || 'tier_1') === 'tier_1' && (
+                <button type="button" className="me-promo-card" onClick={() => setActive('Deposits')}>
+                  <span className="me-promo-icon">✦</span>
+                  <span><strong>$100 Tier 1 Welcome Offer</strong><small>Pending · qualifying deposit required</small></span>
+                  <b>›</b>
+                </button>
+              )}
+
+              <div className="me-menu-list">
+                <button type="button" onClick={() => document.getElementById('nexora-personal-details')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>♙</span><strong>Personal Information</strong><b>›</b></button>
+                <button type="button" onClick={() => document.getElementById('nexora-tier-panel')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>▣</span><strong>Account Verification</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Deposits')}><span>＋</span><strong>Deposit</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Withdrawals')}><span>↗</span><strong>Withdraw</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Settings')}><span>⚙</span><strong>Settings & Password</strong><b>›</b></button>
+                <button type="button" onClick={() => setActive('Support')}><span>♧</span><strong>Help & Support</strong><b>›</b></button>
+                <button type="button" className="me-signout-row" onClick={handleSignOut}><span>↪</span><strong>Sign Out</strong><b>›</b></button>
+              </div>
+
+              <div className="me-details-section" id="nexora-personal-details">
               <span>ACCOUNT MANAGEMENT</span>
-              <h3>My Account</h3>
-              <p>View your profile and account information.</p>
+              <h3>Personal Information</h3>
+              <p>View and update your account details.</p>
 
               <div className="account-profile-card">
                 <div className="account-avatar">{initials}</div>
@@ -1022,7 +1066,7 @@ function App() {
               </div>
               <p className="stock-demo-note">Your email address is managed by secure sign-in settings. Profile changes are saved to your Nexora account.</p>
 
-              <div className="tier-verification-panel">
+              <div className="tier-verification-panel" id="nexora-tier-panel">
                 <div className="tier-heading"><div><span>ACCOUNT VERIFICATION</span><h3>Your account tier</h3></div><strong className={`tier-pill ${workspace.profile?.account_tier || 'tier_1'}`}>{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</strong></div>
                 <div className="tier-progress-track"><span className={`tier-progress-fill ${workspace.profile?.account_tier || 'tier_1'}`}></span></div>
                 <div className="tier-steps"><span className={(workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 'current' : 'complete'}>Tier 1</span><span className={workspace.profile?.account_tier === 'tier_2' || workspace.profile?.account_tier === 'tier_3' ? 'complete' : ''}>Tier 2</span><span className={workspace.profile?.account_tier === 'tier_3' ? 'current' : ''}>Tier 3</span></div>
@@ -1053,7 +1097,7 @@ function App() {
                   <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save Tier 2 details / submit documents'}</button>
                 </form>
               </div>
-
+              </div>
             </section>
           )}
 
