@@ -64,14 +64,15 @@ export async function loadCustomerWorkspace(userId) {
 }
 
 export async function submitSupportTicket({ userId, subject, message }) {
-  const { error } = await supabase.from('support_tickets').insert({
+  const { data, error } = await supabase.from('support_tickets').insert({
     user_id: userId,
     subject: subject.trim(),
     message: message.trim(),
     category: 'general',
     status: 'open',
-  })
+  }).select('id,ticket_number,status,created_at').single()
   if (error) throw error
+  return data
 }
 
 export function calculateInvestedValue(positions) {
