@@ -406,7 +406,7 @@ function App() {
   const refreshStaffWorkspace = async () => {
     const refreshed = await loadCustomerWorkspace(session.user.id)
     setWorkspace(refreshed)
-    if (refreshed.roles.length) setStaffWorkspace(await loadStaffWorkspace(refreshed.roles))
+    if ((refreshed.roles || []).length) setStaffWorkspace(await loadStaffWorkspace(refreshed.roles))
     else setStaffWorkspace({ customers: [], accounts: [], withdrawals: [], transactions: [], tickets: [], staffUsers: [], products: [], orders: [], contacts: [], marketInstruments: [] })
   }
 
@@ -565,7 +565,7 @@ function App() {
                 <article className="dash-stat">
                   <span>PORTFOLIO VALUE</span>
                   <h2>{formatMoney(calculatePortfolioValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
-                  <small>{workspace.positions.length} recorded holdings</small>
+                  <small>{(workspace.positions || []).length} recorded holdings</small>
                 </article>
                 <article className="dash-stat">
                   <span>AVAILABLE BALANCE</span>
@@ -605,8 +605,8 @@ function App() {
                   </div>
                   <div className="empty-chart">
                     <div className="chart-line">◇</div>
-                    <strong>{workspace.positions.length ? 'Your portfolio is taking shape' : 'Your investment journey begins here'}</strong>
-                    <p>{workspace.positions.length ? 'Your recorded holdings and market valuations are shown in My Portfolio.' : 'Your portfolio activity will appear here after verified investment records are added.'}</p>
+                    <strong>{(workspace.positions || []).length ? 'Your portfolio is taking shape' : 'Your investment journey begins here'}</strong>
+                    <p>{(workspace.positions || []).length ? 'Your recorded holdings and market valuations are shown in My Portfolio.' : 'Your portfolio activity will appear here after verified investment records are added.'}</p>
                   </div>
                 </article>
 
@@ -634,7 +634,7 @@ function App() {
                   <button className="text-action" onClick={() => setActive('Transactions')}>View all →</button>
                 </div>
                 <div className="empty-activity">
-                  {workspace.transactions.length ? `${workspace.transactions.length} transaction records are available in your account.` : 'No transactions yet. Your account activity will appear here.'}
+                  {(workspace.transactions || []).length ? `${(workspace.transactions || []).length} transaction records are available in your account.` : 'No transactions yet. Your account activity will appear here.'}
                 </div>
               </section>
             </>
@@ -658,7 +658,7 @@ function App() {
                 <article className="portfolio-summary-card portfolio-value-card">
                   <span>TOTAL PORTFOLIO VALUE</span>
                   <h2>{formatMoney(calculatePortfolioValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
-                  <small>{workspace.positions.length} recorded holdings</small>
+                  <small>{(workspace.positions || []).length} recorded holdings</small>
                 </article>
                 <article className="portfolio-summary-card">
                   <span>AMOUNT INVESTED</span>
@@ -667,7 +667,7 @@ function App() {
                 </article>
                 <article className="portfolio-summary-card">
                   <span>UNREALISED PROFIT / LOSS</span>
-                  <h2>{workspace.positions.length && workspace.positions.every(position => {
+                  <h2>{(workspace.positions || []).length && workspace.positions.every(position => {
                     const quote = position.market_instruments?.market_quotes
                     return Number((Array.isArray(quote) ? quote[0]?.price : quote?.price) || 0) > 0
                   }) ? formatMoney(calculatePortfolioValue(workspace.positions) - calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD') : '—'}</h2>
@@ -678,11 +678,11 @@ function App() {
               <div className="portfolio-section-card">
                 <div className="portfolio-section-heading">
                   <div><span>YOUR ASSETS</span><h4>Holdings</h4></div>
-                  <span className="portfolio-count">{workspace.positions.length} positions</span>
+                  <span className="portfolio-count">{(workspace.positions || []).length} positions</span>
                 </div>
                 {workspaceLoading ? (
                   <div className="portfolio-empty-state"><strong>Loading your holdings…</strong><p>Your latest portfolio records are being retrieved.</p></div>
-                ) : workspace.positions.length ? (
+                ) : (workspace.positions || []).length ? (
                   <div className="portfolio-holdings-list">
                     {(workspace.positions || []).map(position => {
                       const quoteRecord = position.market_instruments?.market_quotes
@@ -721,7 +721,7 @@ function App() {
                   <div><span>PORTFOLIO ACTIVITY</span><h4>Investment requests</h4></div>
                   <button className="portfolio-text-button" onClick={() => setActive('Investment Products')}>Explore products →</button>
                 </div>
-                {workspace.orders.length ? (
+                {(workspace.orders || []).length ? (
                   <div className="portfolio-orders-list">
                     {(workspace.orders || []).slice(0,5).map(order => (
                       <article className="portfolio-order-row" key={order.id}>
@@ -776,7 +776,7 @@ function App() {
                     <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
                   </form> : <p className="stock-demo-note">Investment details and minimum amount are being configured. Requests are not yet available.</p>}
                 </article>)}
-                {!workspace.products.length && <div className="empty-activity">Investment products are being prepared. Published opportunities will appear here when available.</div>}
+                {!(workspace.products || []).length && <div className="empty-activity">Investment products are being prepared. Published opportunities will appear here when available.</div>}
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>YOUR REQUESTS</span><h3>Investment request history</h3></div></div>
@@ -784,7 +784,7 @@ function App() {
                   <strong>{order.investment_products?.name || 'Investment request'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong>
                   <p>{formatMoney(order.amount,order.currency)} · {new Date(order.created_at).toLocaleString()}</p>
                 </article>)}
-                {!workspace.orders.length && <p className="settings-privacy-note">No investment requests have been submitted yet.</p>}
+                {!(workspace.orders || []).length && <p className="settings-privacy-note">No investment requests have been submitted yet.</p>}
               </div>
               <p className="stock-demo-note">Submitting a request does not execute a trade or debit your account. Execution will only be enabled after the appropriate regulated investment and settlement services are connected.</p>
             </section>
@@ -940,7 +940,7 @@ function App() {
                         </form>
                       </article>
                     })}
-                    {!workspace.instruments.length && <div className="empty-activity">The market catalogue is being configured. Instruments added by Nexora administrators will appear here.</div>}
+                    {!(workspace.instruments || []).length && <div className="empty-activity">The market catalogue is being configured. Instruments added by Nexora administrators will appear here.</div>}
                   </div>
                 </section>
                 <section className="stock-category-section">
@@ -950,7 +950,7 @@ function App() {
                     <strong>{item.market_instruments?.symbol || 'Instrument'} · {item.market_instruments?.name || 'Market item'}</strong>
                     <p>{item.market_instruments?.exchange || 'Exchange not set'} · {item.market_instruments?.currency || ''}</p>
                   </article>)}
-                  {!workspace.watchlist.length && <p className="settings-privacy-note">Add instruments to your watchlist to keep them together.</p>}
+                  {!(workspace.watchlist || []).length && <p className="settings-privacy-note">Add instruments to your watchlist to keep them together.</p>}
                 </section>
                 <div className="empty-activity">
                   Market prices and trading are not connected yet. These features are being configured.
@@ -1078,7 +1078,7 @@ function App() {
                     </div>
                   </details>
                 )}
-                {workspace.transactions.length ? (workspace.transactions || []).map(item => (
+                {(workspace.transactions || []).length ? (workspace.transactions || []).map(item => (
                   <details className="account-record" key={item.id}>
                     <summary>
                       <span className="record-type-mark">{item.transaction_type === 'deposit' ? '↓' : item.transaction_type === 'withdrawal' ? '↑' : item.transaction_type === 'investment' ? '◈' : '↔'}</span>
@@ -1535,7 +1535,7 @@ function App() {
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>WITHDRAWAL HISTORY</span><h3>Your requests</h3></div></div>
-                {workspace.withdrawals.length ? (workspace.withdrawals || []).map(item => (
+                {(workspace.withdrawals || []).length ? (workspace.withdrawals || []).map(item => (
                   <div className="support-contact-item" key={item.id}>
                     <strong>{formatMoney(item.amount, item.currency)} · {item.status.replaceAll('_', ' ').toUpperCase()}</strong>
                     <p>{item.payout_method} · {new Date(item.created_at).toLocaleString()}</p>
@@ -1564,7 +1564,7 @@ function App() {
                   }}>{item.read_at ? 'Read' : 'Mark as read'}</button>}
                 </article>
               ))}
-              {!workspace.notifications.length && !workspace.announcements.length && <div className="empty-activity">You're all caught up. New account updates will appear here.</div>}
+              {!(workspace.notifications || []).length && !(workspace.announcements || []).length && <div className="empty-activity">You're all caught up. New account updates will appear here.</div>}
             </section>
           )}
 
@@ -1577,9 +1577,9 @@ function App() {
               {staffError && <div className="auth-message" role="alert">{staffError}</div>}
               {staffActionMessage && <div className="auth-message" role="status">{staffActionMessage}</div>}
               <div className="dash-stats">
-                <article className="dash-stat"><span>CUSTOMER PROFILES</span><h2>{staffWorkspace.customers.length}</h2><small>Latest 100 profiles</small></article>
-                <article className="dash-stat"><span>ACCOUNT RECORDS</span><h2>{staffWorkspace.accounts.length}</h2><small>Latest 100 accounts</small></article>
-                {(workspace.roles || []).some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{staffWorkspace.withdrawals.length}</h2><small>Latest 100 requests</small></article>}
+                <article className="dash-stat"><span>CUSTOMER PROFILES</span><h2>{(staffWorkspace.customers || []).length}</h2><small>Latest 100 profiles</small></article>
+                <article className="dash-stat"><span>ACCOUNT RECORDS</span><h2>{(staffWorkspace.accounts || []).length}</h2><small>Latest 100 accounts</small></article>
+                {(workspace.roles || []).some(role => ['admin','manager','cashier'].includes(role)) && <article className="dash-stat"><span>WITHDRAWAL REQUESTS</span><h2>{(staffWorkspace.withdrawals || []).length}</h2><small>Latest 100 requests</small></article>}
               </div>
 
               {(workspace.roles || []).some(role => ['admin','manager'].includes(role)) && <>
@@ -1679,7 +1679,7 @@ function App() {
                     <label>Action
                       <select name="action" defaultValue="grant"><option value="grant">Grant role</option><option value="revoke">Remove role</option></select>
                     </label>
-                    <button className="support-submit-button" type="submit" disabled={staffActionBusy || !staffWorkspace.staffUsers.length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
+                    <button className="support-submit-button" type="submit" disabled={staffActionBusy || !(staffWorkspace.staffUsers || []).length}>{staffActionBusy ? 'Saving...' : 'Save staff access'}</button>
                   </form>
                   <div className="staff-record-list">
                     {(staffWorkspace.staffUsers || []).filter(user => user.roles?.length).map(user => <article className="support-contact-item" key={user.user_id}>
@@ -1752,7 +1752,7 @@ function App() {
                     <button className="support-submit-button" type="submit" disabled={staffActionBusy}>Save review</button>
                   </form>
                 </article>)}
-                {!staffWorkspace.withdrawals.length && <p className="settings-privacy-note">No withdrawal requests recorded.</p>}
+                {!(staffWorkspace.withdrawals || []).length && <p className="settings-privacy-note">No withdrawal requests recorded.</p>}
                 <p className="stock-demo-note">Staff can review requests but cannot mark them paid. Final payout confirmation must come from a verified payment provider.</p>
               </div>}
 
@@ -1770,7 +1770,7 @@ function App() {
                     <button className="support-submit-button" type="submit" disabled={staffActionBusy}>Update ticket</button>
                   </form>
                 </article>)}
-                {!staffWorkspace.tickets.length && <p className="settings-privacy-note">No support tickets recorded.</p>}
+                {!(staffWorkspace.tickets || []).length && <p className="settings-privacy-note">No support tickets recorded.</p>}
               </div>}
 
               <div className="settings-group">
@@ -1811,7 +1811,7 @@ function App() {
                     </form>}
                   </article>
                 })}
-                {!staffWorkspace.customers.length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
+                {!(staffWorkspace.customers || []).length && <p className="settings-privacy-note">No customer profiles are available to this staff account.</p>}
               </div>
               <p className="stock-demo-note">Administrative changes are recorded in the audit log. Password support staff can direct customers to secure password reset; staff never see customer passwords.</p>
             </section>
@@ -1879,7 +1879,7 @@ function App() {
 
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
-                {workspace.tickets.length ? (workspace.tickets || []).map(ticket => (
+                {(workspace.tickets || []).length ? (workspace.tickets || []).map(ticket => (
                   <article className="support-contact-item" key={ticket.id}>
                     <strong>{ticket.subject} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
                     <p>{ticket.message}</p>
