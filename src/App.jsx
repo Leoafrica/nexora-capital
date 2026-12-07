@@ -860,7 +860,7 @@ function App() {
                 </section>
                 <div className="empty-activity">
                   Market prices and trading are not connected yet. These features are being configured.
-                </div>}
+                </div>
             </section>
           )}
 
