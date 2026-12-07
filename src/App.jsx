@@ -1953,11 +1953,14 @@ function App() {
             <section className="dash-panel inner-page">
               <span>CUSTOMER CARE</span>
               <h3>Support</h3>
-              <p>Get help with your account, deposits, withdrawals or investment requests. Your message is recorded and sent to our support team.</p>
+              <p>Choose how you would like to contact Nexora. Email enquiries and website support conversations are handled through separate channels.</p>
               <div className="settings-group support-email-contact">
-                <div className="settings-group-heading"><span>EMAIL SUPPORT</span><h3>Contact us by email</h3></div>
-                <p>Prefer email? Send your enquiry to <a href="mailto:nexoracapitalvest.support@gmail.com">nexoracapitalvest.support@gmail.com</a>.</p>
+                <div className="settings-group-heading"><span>EMAIL SUPPORT · DIRECT CONTACT</span><h3>Send us an email</h3></div>
+                <p>Use email for general enquiries or when you need to send details from your own inbox. This channel is separate from website support tickets.</p>
+                <a className="support-email-action" href="mailto:nexoracapitalvest.support@gmail.com">Email Nexora Support <span aria-hidden="true">↗</span></a>
+                <small className="support-email-address">nexoracapitalvest.support@gmail.com</small>
               </div>
+              <div className="support-live-heading"><span>WEBSITE SUPPORT · TICKET DESK</span><h3>Live Support</h3><p>Send a message here to start or continue a support conversation. Your request receives a Support ID and appears in your support history.</p></div>
               <NexoraSupportAssistant userId={session.user.id} tickets={workspace.tickets || []} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
