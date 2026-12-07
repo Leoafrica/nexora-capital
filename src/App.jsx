@@ -484,12 +484,11 @@ function App() {
               </section>
 
               <section className="mobile-service-grid" aria-label="Quick banking services">
-                <button onClick={() => setActive('My Portfolio')}><span className="mobile-service-icon">◈</span><strong>Portfolio</strong></button>
+                <button onClick={() => setActive('Deposits')}><span className="mobile-service-icon">＋</span><strong>Deposit</strong></button>
+                <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
                 <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
                 <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
-                <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
                 <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>History</strong></button>
-                <button onClick={() => setActive('Deposits')}><span className="mobile-service-icon">＋</span><strong>Deposit</strong></button>
                 <button onClick={() => setActive('Notifications')}><span className="mobile-service-icon">♧</span><strong>Alerts</strong></button>
               </section>
 
