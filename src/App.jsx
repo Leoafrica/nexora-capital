@@ -1943,7 +1943,7 @@ function App() {
               </div>
               <div className="settings-group">
                 <div className="settings-group-heading"><span>NEED MORE HELP?</span><h3>Contact the Nexora team</h3></div>
-                <p>For a question about your account or a specific transaction, open the separate Support section. The automated guide answers prepared questions and every message is also sent to staff with a Support ID.</p>
+                <p>For a question about your account or a specific transaction, open the separate Support section. The automated guide answers prepared questions and every message is also sent to staff with a Support ID. You can also email our support team at <a href="mailto:nexoracapitalvest.support@gmail.com">nexoracapitalvest.support@gmail.com</a>.</p>
                 <button type="button" className="support-submit-button" onClick={() => setActive('Support')}>Open Support</button>
               </div>
             </section>
@@ -1954,6 +1954,10 @@ function App() {
               <span>CUSTOMER CARE</span>
               <h3>Support</h3>
               <p>Get help with your account, deposits, withdrawals or investment requests. Your message is recorded and sent to our support team.</p>
+              <div className="settings-group support-email-contact">
+                <div className="settings-group-heading"><span>EMAIL SUPPORT</span><h3>Contact us by email</h3></div>
+                <p>Prefer email? Send your enquiry to <a href="mailto:nexoracapitalvest.support@gmail.com">nexoracapitalvest.support@gmail.com</a>.</p>
+              </div>
               <NexoraSupportAssistant userId={session.user.id} tickets={workspace.tickets || []} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
