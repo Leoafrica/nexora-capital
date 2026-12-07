@@ -923,6 +923,11 @@ function App() {
                   <h2>{formatMoney(completedTotal(['investment','redemption']), accountCurrency)}</h2>
                   <small>{accountCurrency} · Completed ledger records</small>
                 </article>
+                <article className="transaction-summary-card bonus-total-card">
+                  <span>TOTAL BONUS</span>
+                  <h2>{formatMoney((workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 100 : 0, 'USD')}</h2>
+                  <small>{(workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 'Pending · Awaiting qualifying deposit' : 'No bonus currently available'}</small>
+                </article>
               </div>
 
               <div className="transaction-history-panel">
