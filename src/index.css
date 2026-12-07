@@ -244,6 +244,44 @@ button {
   gap: 15px;
 }
 
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e7e1d6;
+  border-radius: 50%;
+  background: #fff;
+  color: #14243d;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.notification-bell:hover {
+  background: #f8f5ef;
+  border-color: #c9ad79;
+}
+.notification-bell i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #b58a45;
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+
 .demo-badge {
   background: #f3e9d8;
   color: #876b3f;
