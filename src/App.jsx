@@ -864,11 +864,12 @@ function App() {
                   <span className="market-status">REFERENCE MARKETS</span>
                 </div>
 
-                <div className="global-market-grid">
-                  <article className="global-market-card">
-                    <span>🇺🇸 United States</span>
-                    <h4>S&P 500</h4>
-                <WorldCurrencyOverview />3>
+                <WorldCurrencyOverview />
+
+
+                <section className="stock-category-section">
+                  <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
+                  <h3>Connected market instruments</h3>
                   <p>Explore available market instruments, review the latest available prices and send an investment request to our team.</p>
                   <div className="stock-list">
                     {(workspace.instruments || []).map(instrument => {
