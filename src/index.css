@@ -2110,3 +2110,7 @@ button {
 .tier-bonus-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.tier-bonus-top span{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#80632e}.tier-bonus-top strong{font-size:30px;color:#9a742f}
 .tier-bonus-offer h3{margin:8px 0;color:#1c2d49}.tier-bonus-offer p{margin:6px 0 10px;color:#35445c;font-size:14px;line-height:1.5}.tier-bonus-offer small{display:block;color:#667085;font-size:11px;line-height:1.55}.tier-bonus-offer .auth-text-button{margin-top:12px}
 .deposit-bonus-reminder{margin:0 0 16px;padding:15px 17px;border-radius:12px;border:1px solid #e4d5b7;background:#fbf7ed}.deposit-bonus-reminder strong{color:#8a6828}.deposit-bonus-reminder p{margin:6px 0 0;color:#4d5869;font-size:13px;line-height:1.5}
+
+.pending-bonus-history{border:1px solid rgba(190,151,75,.42);border-radius:12px;background:#fbf7ed;padding:15px 16px;margin-bottom:12px}
+.pending-bonus-history strong{color:#866426}
+.pending-bonus-history p{color:#596273}
