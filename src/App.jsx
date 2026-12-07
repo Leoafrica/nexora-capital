@@ -851,8 +851,8 @@ function App() {
                     const form = event.currentTarget
                     const values = new FormData(form)
                     const duration = Number(values.get('duration'))
-                    if (!Number.isInteger(duration) || duration < 12 || duration > 600) {
-                      setOrderMessage('Choose an investment duration of at least 12 months (maximum 600 months).')
+                    if (!Number.isInteger(duration) || duration < 12) {
+                      setOrderMessage('Choose an investment duration of at least 12 months.')
                       return
                     }
                     setOrderBusy(true)
@@ -871,7 +871,7 @@ function App() {
                     }
                   }}>
                     <label>Amount ({product.currency})<input name="amount" type="number" min={product.minimum_amount} step="0.01" required placeholder={String(product.minimum_amount)} /></label>
-                    <label>Investment duration (months)<input name="duration" type="number" min="12" max="600" step="1" required placeholder="Minimum 12 months" /></label>
+                    <label>Investment duration (months)<input name="duration" type="number" min="12" step="1" required placeholder="Minimum 12 months" /></label>
                     <small className="stock-demo-note">Choose 12 months or longer. Your requested duration will be sent to staff for review.</small>
                     <label>Note (optional)<input name="note" maxLength="500" placeholder="Add a note for the team" /></label>
                     <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
