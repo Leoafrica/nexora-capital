@@ -417,9 +417,9 @@ function App() {
           <button type="button" className="dash-profile dash-profile-button" onClick={() => setActive('My Account')} aria-label="Open your profile and account details">
             <div className="avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
             <div>
-              <strong>{initials}</strong>
               <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
             </div>
+            <strong className="dash-profile-initials">{initials}</strong>
             <span className="dash-profile-chevron" aria-hidden="true">›</span>
           </button>
 
