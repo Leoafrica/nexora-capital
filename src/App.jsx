@@ -1157,8 +1157,15 @@ function App() {
                   }
                 }}>
                   <label>Amount ({workspace.account?.account_currency || 'USD'})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
-                  <label>Payout method<select name="method" defaultValue="bank_transfer"><option value="bank_transfer">Bank transfer</option><option value="crypto_wallet">Crypto wallet</option></select></label>
-                  <label>Payout destination details<textarea name="destination" rows="4" maxLength="3500" required placeholder="Bank name, account name and account number, or wallet network and address." /></label>
+                  <label>Payout method<select name="method" defaultValue="bank_transfer" required>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="credit_card">Credit Card</option>
+                    <option value="bep20">USDT (BEP20)</option>
+                    <option value="solana">Solana (SOL)</option>
+                    <option value="bitcoin">Bitcoin (BTC)</option>
+                    <option value="zelle">Zelle</option>
+                  </select></label>
+                  <label>Payout destination details<textarea name="destination" rows="4" maxLength="3500" required placeholder="Enter the receiving account or wallet details only. Never enter passwords, PINs, OTPs, CVV or full card numbers." /></label>
                   <button className="support-submit-button" type="submit" disabled={withdrawalBusy || workspace.account?.account_status !== 'active'}>{withdrawalBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Submit withdrawal request' : 'Account activation required'}</button>
                 </form>
                 <p className="stock-demo-note">Never enter your banking password, card PIN, OTP or wallet recovery phrase. Submitting a request does not mean a payout has been made.</p>
