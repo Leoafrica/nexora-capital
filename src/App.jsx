@@ -287,8 +287,7 @@ function App() {
 
   const displayName = session?.user?.user_metadata?.full_name || session?.user?.email?.split('@')[0] || 'Nexora Member'
   const nameParts = displayName.trim().split(/\s+/).filter(Boolean)
-  const abbreviatedName = nameParts.length > 1 ? `${nameParts[0]} ${nameParts[nameParts.length - 1][0].toUpperCase()}.` : displayName
-  const initials = displayName.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase()
+  const initials = nameParts.map(part => part[0]).join('').slice(0, 2).toUpperCase()
   const profileAvatarUrl = workspace.profile?.avatar_path ? supabase.storage.from('profile-photos').getPublicUrl(workspace.profile.avatar_path).data.publicUrl : ''
   const completedTotal = (types) => workspace.transactions.filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
   const accountCurrency = workspace.account?.account_currency || 'USD'
@@ -418,7 +417,7 @@ function App() {
           <button type="button" className="dash-profile dash-profile-button" onClick={() => setActive('My Account')} aria-label="Open your profile and account details">
             <div className="avatar">{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : initials}</div>
             <div>
-              <strong>{abbreviatedName}</strong>
+              <strong>{initials}</strong>
               <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
             </div>
             <span className="dash-profile-chevron" aria-hidden="true">›</span>
