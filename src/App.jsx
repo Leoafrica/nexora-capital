@@ -38,6 +38,7 @@ function App() {
   const [authMessage, setAuthMessage] = useState('')
   const [authOtp, setAuthOtp] = useState('')
   const [active, setActive] = useState('Overview')
+  const [accountSection, setAccountSection] = useState('menu')
   const [selectedCategory, setSelectedCategory] = useState('technology')
   const [mfaFactors, setMfaFactors] = useState([])
   const [mfaFactorId, setMfaFactorId] = useState('')
@@ -855,8 +856,7 @@ function App() {
                 </section>
                 <div className="empty-activity">
                   Market prices and trading are not connected yet. These features are being configured.
-                </div>
-              </div>
+                </div>}
             </section>
           )}
 
@@ -964,6 +964,7 @@ function App() {
 
           {active === 'My Account' && (
             <section className="me-page">
+              {accountSection === 'menu' && <>
               <div className="me-profile-header">
                 <label className="me-avatar me-avatar-upload" title="Change profile photo">
                   {profileAvatarUrl ? <img src={profileAvatarUrl} alt="Your profile" /> : initials}
@@ -1018,16 +1019,18 @@ function App() {
               )}
 
               <div className="me-menu-list">
-                <button type="button" onClick={() => document.getElementById('nexora-personal-details')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>♙</span><strong>Personal Information</strong><b>›</b></button>
-                <button type="button" onClick={() => document.getElementById('nexora-tier-panel')?.scrollIntoView({behavior:'smooth',block:'start'})}><span>▣</span><strong>Account Verification</strong><b>›</b></button>
+                <button type="button" onClick={() => setAccountSection('personal')}><span>♙</span><strong>Personal Information</strong><b>›</b></button>
+                <button type="button" onClick={() => setAccountSection('verification')}><span>▣</span><strong>Account Verification</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Deposits')}><span>＋</span><strong>Deposit</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Withdrawals')}><span>↗</span><strong>Withdraw</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Settings')}><span>⚙</span><strong>Settings & Password</strong><b>›</b></button>
                 <button type="button" onClick={() => setActive('Support')}><span>♧</span><strong>Help & Support</strong><b>›</b></button>
                 <button type="button" className="me-signout-row" onClick={handleSignOut}><span>↪</span><strong>Sign Out</strong><b>›</b></button>
               </div>
+              </>}
 
-              <div className="me-details-section" id="nexora-personal-details">
+              {accountSection === 'personal' && <div className="me-details-section" id="nexora-personal-details">
+              <button type="button" className="auth-text-button" onClick={() => setAccountSection('menu')}>‹ Back to My Account</button>
               <span>ACCOUNT MANAGEMENT</span>
               <h3>Personal Information</h3>
               <p>View and update your account details.</p>
@@ -1091,6 +1094,10 @@ function App() {
               </div>
               <p className="stock-demo-note">Your email address is managed by secure sign-in settings. Profile changes are saved to your Nexora account.</p>
 
+              </div>}
+
+              {accountSection === 'verification' && <div className="me-details-section">
+              <button type="button" className="auth-text-button" onClick={() => setAccountSection('menu')}>‹ Back to My Account</button>
               <div className="tier-verification-panel" id="nexora-tier-panel">
                 <div className="tier-heading"><div><span>ACCOUNT VERIFICATION</span><h3>Your account tier</h3></div><strong className={`tier-pill ${workspace.profile?.account_tier || 'tier_1'}`}>{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</strong></div>
                 <div className="tier-progress-track"><span className={`tier-progress-fill ${workspace.profile?.account_tier || 'tier_1'}`}></span></div>
