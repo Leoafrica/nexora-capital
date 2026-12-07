@@ -1003,12 +1003,14 @@ function App() {
 
               {(photoBusy || photoMessage) && <div className="auth-message" role="status">{photoBusy ? 'Uploading profile photo...' : photoMessage}</div>}
 
+              <div className="me-section-label">ACCOUNT OVERVIEW</div>
               <div className="me-balance-card">
                 <div><span>Total Balance</span><button type="button" className="me-eye-button" aria-label={balanceVisible ? 'Hide balance' : 'Show balance'} onClick={() => setBalanceVisible(value => !value)}>{balanceVisible ? '◉' : '◉̸'}</button></div>
                 <strong>{balanceVisible ? (workspace.account?.account_status === 'active' ? formatMoney(workspace.availableBalance, workspace.account?.account_currency || 'USD') : '—') : '••••••'}</strong>
                 <small>›</small>
               </div>
 
+              <div className="me-section-label">QUICK ACCESS</div>
               <div className="me-quick-actions">
                 <button type="button" onClick={() => setActive('Transactions')}><span>▤</span><strong>Transactions</strong></button>
                 <button type="button" onClick={() => setAccountSection('limits')}><span>◷</span><strong>Account Limits</strong></button>
@@ -1023,6 +1025,7 @@ function App() {
                 </button>
               )}
 
+              <div className="me-section-label">ACCOUNT & SERVICES</div>
               <div className="me-menu-list">
                 <button type="button" onClick={() => setAccountSection('personal')}><span>♙</span><strong>Personal Information</strong><b>›</b></button>
                 <button type="button" onClick={() => setAccountSection('verification')}><span>▣</span><strong>Account Verification</strong><b>›</b></button>
