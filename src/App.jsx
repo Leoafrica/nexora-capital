@@ -995,7 +995,7 @@ function App() {
               <div className="tier-verification-panel">
                 <div className="tier-heading"><div><span>ACCOUNT VERIFICATION</span><h3>Your account tier</h3></div><strong className={`tier-pill ${workspace.profile?.account_tier || 'tier_1'}`}>{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</strong></div>
                 <div className="tier-progress-track"><span className={`tier-progress-fill ${workspace.profile?.account_tier || 'tier_1'}`}></span></div>
-                <div className="tier-steps"><span className={(workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 'current' : 'complete'}>Tier 1</span><span>{workspace.profile?.account_tier === 'tier_3' ? 'complete' : workspace.profile?.account_tier === 'tier_2' ? 'current' : ''}Tier 2</span><span>{workspace.profile?.account_tier === 'tier_3' ? 'current' : ''}Tier 3</span></div>
+                <div className="tier-steps"><span className={(workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 'current' : 'complete'}>Tier 1</span><span className={workspace.profile?.account_tier === 'tier_2' || workspace.profile?.account_tier === 'tier_3' ? 'complete' : ''}>Tier 2</span><span className={workspace.profile?.account_tier === 'tier_3' ? 'current' : ''}>Tier 3</span></div>
                 <p>{workspace.profile?.account_tier === 'tier_3' ? 'Your identity verification has been approved.' : workspace.profile?.tier3_status === 'pending' ? 'Your documents have been submitted and are awaiting administrator review.' : workspace.profile?.tier3_status === 'rejected' ? 'Your Tier 3 verification was not approved. Review the note below and submit updated documents.' : workspace.profile?.account_tier === 'tier_2' ? 'Tier 2 reached. Submit identity and proof-of-address documents for Tier 3 review.' : 'Complete your personal details below to progress to Tier 2.'}</p>
                 {workspace.profile?.tier3_review_note && <small className="tier-review-note">Review note: {workspace.profile.tier3_review_note}</small>}
               </div>
@@ -1015,12 +1015,12 @@ function App() {
                   <label>Date of birth<input name="date_of_birth" type="date" max={new Date().toISOString().slice(0,10)} defaultValue={workspace.profile?.date_of_birth || ''} required /></label>
                   <label>Residential address<textarea name="residential_address" rows="2" maxLength="500" defaultValue={workspace.profile?.residential_address || ''} placeholder="House number, street, city, state and postal code" required /></label>
                   <div className="tier-upload-grid">
-                    <label>Identity document (PDF, JPG or PNG)<input name="identity_document" type="file" accept=".pdf,image/jpeg,image/png" required={!workspace.profile?.identity_document_path} /></label>
-                    <label>Proof of address (PDF, JPG or PNG)<input name="proof_of_address" type="file" accept=".pdf,image/jpeg,image/png" required={!workspace.profile?.proof_of_address_path} /></label>
+                    <label>Identity document (PDF, JPG or PNG)<input name="identity_document" type="file" accept=".pdf,image/jpeg,image/png"  /></label>
+                    <label>Proof of address (PDF, JPG or PNG)<input name="proof_of_address" type="file" accept=".pdf,image/jpeg,image/png"  /></label>
                   </div>
                   <small className="stock-demo-note">Upload a government-issued ID and a recent proof of address. Maximum 10 MB each. Files are stored privately and are visible only to you and authorized administrators.</small>
                   {tierMessage && <div className="auth-message" role="status">{tierMessage}</div>}
-                  <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save details and submit documents'}</button>
+                  <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save Tier 2 details / submit documents'}</button>
                 </form>
               </div>
 
