@@ -590,13 +590,13 @@ function App() {
           </div>
 
           <span className="dash-label">WORKSPACE</span>
-          {['Overview', 'My Portfolio', 'Investment Products', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
+          {['Overview', 'My Portfolio', 'Invest', 'Stock Markets', 'Transactions', 'Withdrawals', 'Notifications'].map(item => (
             <button
               key={item}
               className={`dash-link ${active === item ? 'selected' : ''}`}
               onClick={() => setActive(item)}
             >
-              {item === 'Overview' ? '⌂' : item === 'My Portfolio' ? '◈' : item === 'Stock Markets' ? '⌁' : item === 'Investment Products' ? '◉' : '↔'}
+              {item === 'Overview' ? '⌂' : item === 'My Portfolio' ? '◈' : item === 'Stock Markets' ? '⌁' : item === 'Invest' ? '◉' : '↔'}
               <span>{item}</span>
             </button>
           ))}
@@ -682,7 +682,7 @@ function App() {
               <section className="mobile-service-grid" aria-label="Quick banking services">
                 <button onClick={() => setActive('Deposits')}><span className="mobile-service-icon">＋</span><strong>Deposit</strong></button>
                 <button onClick={() => setActive('Withdrawals')}><span className="mobile-service-icon">⇧</span><strong>Withdraw</strong></button>
-                <button onClick={() => setActive('Investment Products')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
+                <button onClick={() => setActive('Invest')}><span className="mobile-service-icon">▤</span><strong>Invest</strong></button>
                 <button onClick={() => setActive('Stock Markets')}><span className="mobile-service-icon">⌁</span><strong>Markets</strong></button>
                 <button onClick={() => setActive('Transactions')}><span className="mobile-service-icon">↔</span><strong>History</strong></button>
               </section>
@@ -743,7 +743,7 @@ function App() {
                 </div>
                 <div className="portfolio-page-actions">
                   <button className="portfolio-outline-button" onClick={() => setActive('Stock Markets')}>Explore markets</button>
-                  <button className="portfolio-primary-button" onClick={() => setActive('Investment Products')}>Explore investments</button>
+                  <button className="portfolio-primary-button" onClick={() => setActive('Invest')}>Explore investments</button>
                 </div>
               </div>
 
@@ -802,7 +802,7 @@ function App() {
                     <strong>Your portfolio is ready for your first holding</strong>
                     <p>When an investment is reviewed and recorded in your account, it will appear here with its quantity, cost and available market valuation.</p>
                     <div className="portfolio-empty-actions">
-                      <button className="portfolio-primary-button" onClick={() => setActive('Investment Products')}>Browse investment products</button>
+                      <button className="portfolio-primary-button" onClick={() => setActive('Invest')}>Browse investment products</button>
                       <button className="portfolio-outline-button" onClick={() => setActive('Stock Markets')}>View markets</button>
                     </div>
                   </div>
@@ -812,7 +812,7 @@ function App() {
               <div className="portfolio-section-card">
                 <div className="portfolio-section-heading">
                   <div><span>PORTFOLIO ACTIVITY</span><h4>Investment requests</h4></div>
-                  <button className="portfolio-text-button" onClick={() => setActive('Investment Products')}>Explore products →</button>
+                  <button className="portfolio-text-button" onClick={() => setActive('Invest')}>Explore products →</button>
                 </div>
                 {(workspace.orders || []).length ? (
                   <div className="portfolio-orders-list">
@@ -825,18 +825,18 @@ function App() {
                     ))}
                   </div>
                 ) : (
-                  <div className="portfolio-activity-empty">No investment requests yet. Your submitted product and market requests, with their review status, will appear here.</div>
+                  <div className="portfolio-activity-empty">No investment requests yet. Your investment plan requests and their review decisions will appear here.</div>
                 )}
               </div>
               <p className="portfolio-disclaimer">Portfolio figures are calculated from records in your account. Market values and profit/loss are shown only when current quote data is available. Investment values can rise or fall.</p>
             </section>
           )}
 
-          {active === 'Investment Products' && (
+          {active === 'Invest' && (
             <section className="dash-panel inner-page">
-              <span>INVESTMENT OPPORTUNITIES</span>
-              <h3>Investment products</h3>
-              <p>Review product information and submit an investment request for staff review.</p>
+              <span>INVESTMENT PLANS</span>
+              <h3>Investment plans</h3>
+              <p>Choose an investment plan, enter your intended amount and send it to our team for review.</p>
               {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
               <div className="product-grid">
                 {(workspace.products || []).map(product => <article className="investment-product-card" key={product.id}>
@@ -869,10 +869,10 @@ function App() {
                     <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
                   </form> : <p className="stock-demo-note">Investment details and minimum amount are being configured. Requests are not yet available.</p>}
                 </article>)}
-                {!(workspace.products || []).length && <div className="empty-activity">Investment products are being prepared. Published opportunities will appear here when available.</div>}
+                {!(workspace.products || []).length && <div className="empty-activity">Investment plans are being prepared. Published plans will appear here when available.</div>}
               </div>
               <div className="transaction-history-panel">
-                <div className="transaction-history-heading"><div><span>YOUR REQUESTS</span><h3>Investment request history</h3></div></div>
+                <div className="transaction-history-heading"><div><span>YOUR REQUESTS</span><h3>Your investment requests</h3></div></div>
                 {(workspace.orders || []).map(order => <article className="support-contact-item" key={order.id}>
                   <strong>{order.investment_products?.name || 'Investment request'} · {order.status.replaceAll('_',' ').toUpperCase()}</strong>
                   <p>{formatMoney(order.amount,order.currency)} · {new Date(order.created_at).toLocaleString()}</p>
