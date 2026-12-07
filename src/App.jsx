@@ -75,66 +75,55 @@ function WorldCurrencyOverview() {
   const [rates, setRates] = useState({})
   const [rateDate, setRateDate] = useState('')
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const currencies = [
-    { flag: '🇺🇸', country: 'United States', code: 'USD', base: true },
-    { flag: '🇳🇬', country: 'Nigeria', code: 'NGN' },
-    { flag: '🇬🇧', country: 'United Kingdom', code: 'GBP' },
-    { flag: '🇪🇺', country: 'Eurozone', code: 'EUR' },
-    { flag: '🇨🇦', country: 'Canada', code: 'CAD' },
-    { flag: '🇯🇵', country: 'Japan', code: 'JPY' },
-    { flag: '🇨🇳', country: 'China', code: 'CNY' },
-    { flag: '🇮🇳', country: 'India', code: 'INR' },
-    { flag: '🇦🇪', country: 'United Arab Emirates', code: 'AED' },
-    { flag: '🇿🇦', country: 'South Africa', code: 'ZAR' },
-    { flag: '🇬🇭', country: 'Ghana', code: 'GHS' },
-    { flag: '🇰🇪', country: 'Kenya', code: 'KES' },
-    { flag: '🇦🇺', country: 'Australia', code: 'AUD' },
-    { flag: '🇨🇭', country: 'Switzerland', code: 'CHF' },
-    { flag: '🇧🇷', country: 'Brazil', code: 'BRL' },
-    { flag: '🇹🇷', country: 'Türkiye', code: 'TRY' },
+  const [error, setError] = useState(false)
+  const markets = [
+    { flag: '🇺🇸', country: 'United States', index: 'S&P 500', description: 'US equities market', code: 'USD', currency: 'US dollar', base: true },
+    { flag: '🇯🇵', country: 'Japan', index: 'Nikkei 225', description: 'Japanese equities market', code: 'JPY', currency: 'Japanese yen' },
+    { flag: '🇪🇺', country: 'Europe', index: 'EURO STOXX 50', description: 'European equities market', code: 'EUR', currency: 'Euro' },
+    { flag: '🇬🇧', country: 'United Kingdom', index: 'FTSE 100', description: 'UK equities market', code: 'GBP', currency: 'Pound sterling' },
+    { flag: '🇨🇳', country: 'China', index: 'Shanghai Composite', description: 'Chinese equities market', code: 'CNY', currency: 'Chinese yuan' },
   ]
   useEffect(() => {
     let active = true
-    const loadRates = async () => {
-      setLoading(true)
-      setError('')
-      try {
-        const response = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=NGN,GBP,EUR,CAD,JPY,CNY,INR,AED,ZAR,GHS,KES,AUD,CHF,BRL,TRY')
-        if (!response.ok) throw new Error('Exchange rates are temporarily unavailable.')
-        const payload = await response.json()
+    fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=JPY,EUR,GBP,CNY')
+      .then(response => {
+        if (!response.ok) throw new Error('Exchange rates unavailable')
+        return response.json()
+      })
+      .then(payload => {
         const nextRates = {}
         if (Array.isArray(payload)) {
-          payload.forEach(item => { if (item.quote && Number.isFinite(Number(item.rate))) nextRates[item.quote] = Number(item.rate) })
-          if (payload[0]?.date) setRateDate(payload[0].date)
+          payload.forEach(item => {
+            if (item.quote && Number.isFinite(Number(item.rate))) nextRates[item.quote] = Number(item.rate)
+          })
+          if (payload[0]?.date && active) setRateDate(payload[0].date)
         } else {
           Object.entries(payload.rates || {}).forEach(([code, value]) => { nextRates[code] = Number(value) })
-          if (payload.date) setRateDate(payload.date)
+          if (payload.date && active) setRateDate(payload.date)
         }
-        if (!Object.keys(nextRates).length) throw new Error('No exchange rates were returned.')
+        if (!Object.keys(nextRates).length) throw new Error('No exchange rates returned')
         if (active) setRates(nextRates)
-      } catch (err) {
-        if (active) setError(err.message || 'Exchange rates could not be loaded.')
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-    loadRates()
+      })
+      .catch(() => { if (active) setError(true) })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
   return <div className="global-market-grid currency-rate-grid">
-    {currencies.map(currency => {
-      const rate = currency.base ? 1 : rates[currency.code]
-      return <article className="global-market-card currency-rate-card" key={currency.code}>
-        <span>{currency.flag} {currency.country}</span>
-        <h4>{currency.code}</h4>
-        <p>{rate != null ? `1 USD = ${Number(rate).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${currency.code}` : loading ? 'Loading exchange rate…' : 'Rate unavailable'}</p>
-        <small>{currency.base ? 'Base currency' : error && rate == null ? 'Please try again later' : rate != null ? `Reference rate · ${rateDate || 'Latest available'}` : 'Daily reference rate'}</small>
+    {markets.map(market => {
+      const rate = market.base ? 1 : rates[market.code]
+      return <article className="global-market-card currency-rate-card" key={market.code}>
+        <span>{market.flag} {market.country}</span>
+        <h4>{market.index}</h4>
+        <p>{market.description}</p>
+        <div className="equity-currency-rate">
+          <strong>{rate != null ? `1 USD = ${Number(rate).toLocaleString('en-US', { maximumFractionDigits: 4 })} ${market.code}` : loading ? 'Loading exchange rate…' : 'Exchange rate unavailable'}</strong>
+          <small>{market.currency} · {rate != null ? `Reference rate · ${market.base ? 'Base currency' : rateDate || 'Latest available'}` : error ? 'Please try again later' : 'Daily reference rate'}</small>
+        </div>
+        <small>Equity index · Quote availability may vary</small>
       </article>
     })}
   </div>
 }
-
 function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
@@ -879,43 +868,7 @@ function App() {
                   <article className="global-market-card">
                     <span>🇺🇸 United States</span>
                     <h4>S&P 500</h4>
-                    <p>US equities market</p>
-                    <small>Reference index · Quote unavailable</small>
-                  </article>
-
-                  <article className="global-market-card">
-                    <span>🇯🇵 Japan</span>
-                    <h4>Nikkei 225</h4>
-                    <p>Japanese equities market</p>
-                    <small>Currency: USD ($)</small>
-                  </article>
-
-                  <article className="global-market-card">
-                    <span>🇪🇺 Europe</span>
-                    <h4>EURO STOXX 50</h4>
-                    <p>European equities market</p>
-                    <small>Currency: USD ($)</small>
-                  </article>
-
-                  <article className="global-market-card">
-                    <span>🇬🇧 United Kingdom</span>
-                    <h4>FTSE 100</h4>
-                    <p>UK equities market</p>
-                    <small>Currency: USD ($)</small>
-                  </article>
-
-                  <article className="global-market-card">
-                    <span>🇨🇳 China</span>
-                    <h4>Shanghai Composite</h4>
-                    <p>Chinese equities market</p>
-                    <small>Currency: USD ($)</small>
-                  </article>
-                </div>
-
-
-                <section className="stock-category-section">
-                  <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
-                  <h3>Connected market instruments</h3>
+                <WorldCurrencyOverview />3>
                   <p>Explore available market instruments, review the latest available prices and send an investment request to our team.</p>
                   <div className="stock-list">
                     {(workspace.instruments || []).map(instrument => {
