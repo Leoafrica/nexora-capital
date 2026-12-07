@@ -2321,3 +2321,7 @@ button {
 .receipt-download-button:hover{background:#263d5e;border-color:#263d5e;color:#fff}
 .receipt-action-hint{max-width:490px;margin:8px auto 0;text-align:center;color:#8993a1;font-size:10px;line-height:1.5}
 @media(max-width:420px){.receipt-actions{gap:7px}.receipt-action-button{flex:1;padding:0 8px;font-size:10px}}
+
+/* Consistent in-app back navigation */
+.dash-heading-group{display:flex;align-items:center;gap:14px}.dash-back-button{border:1px solid #e3e7ed;background:#fff;color:#34445a;border-radius:8px;padding:9px 13px;font-size:12px;font-weight:700;white-space:nowrap}.dash-back-button:hover{border-color:#b99555;color:#92713b}
+@media(max-width:600px){.dash-heading-group{gap:9px}.dash-back-button{padding:8px 10px;font-size:11px}}
