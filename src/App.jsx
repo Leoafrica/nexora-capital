@@ -175,7 +175,7 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
     setQuestion('')
     if (text) setMessages(current => [...current, { role: 'customer', text }])
     try {
-      const ticket = currentTicket?.id ? { id: currentTicket.id, ticket_number: currentTicket.ticket_number, status: currentTicket.status } : await submitSupportTicket({ userId, subject: ('Support: ' + (text || 'Screenshot attachment')).slice(0, 120), message: text || 'Screenshot attached' })
+      const ticket = await submitSupportTicket({ userId, subject: ('Support: ' + (text || 'Screenshot attachment')).slice(0, 120), message: text || 'Screenshot attached' })
       if (attachment) {
         const extension = attachment.type === 'image/jpeg' ? 'jpg' : attachment.type === 'image/png' ? 'png' : 'webp'
         const path = `${ticket.id}/${userId}/${crypto.randomUUID()}.${extension}`
