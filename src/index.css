@@ -2258,3 +2258,29 @@ button {
  .me-menu-list button>strong{font-size:11px}
  .me-details-section{padding:13px;border-radius:15px}
 }
+
+/* EXPANDABLE ACCOUNT RECORDS */
+.account-record{border:1px solid #e9edf3;border-radius:13px;background:#fff;margin:10px 0;overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
+.account-record[open]{border-color:#d8c59d;box-shadow:0 5px 18px rgba(25,39,61,.05)}
+.account-record summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;min-height:76px}
+.account-record summary::-webkit-details-marker{display:none}
+.record-brand-mark,.record-type-mark{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;background:#f0f3f8;color:#233653;font-size:19px;font-weight:800}
+.record-brand-mark{background:#f8f1e3;color:#987331;border:1px solid #eadbbd}
+.record-main-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.record-main-copy strong{color:#1d2c45;font-size:13px;font-weight:750}
+.record-main-copy small{color:#7d8797;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-amount{display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#1e2e48;font-size:13px;font-weight:750;white-space:nowrap}
+.record-amount small{font-size:10px;font-weight:650;text-transform:capitalize;color:#a77b2c}
+.record-amount .record-complete-status{color:#25815b}
+.record-amount .record-pending-status{color:#a77b2c}
+.record-amount.bonus-amount{color:#987331}
+.record-chevron{color:#8b95a5;font-size:20px;transition:transform .18s ease;margin-left:2px}
+.account-record[open] .record-chevron{transform:rotate(180deg)}
+.record-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;padding:15px 18px 18px 68px;border-top:1px solid #edf0f4;background:#fbfcfe}
+.record-details>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.record-details small{font-size:10px;color:#8a94a4;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.record-details strong{font-size:12px;line-height:1.5;color:#34435a;overflow-wrap:anywhere}
+.record-details .record-detail-wide{grid-column:1/-1}
+.record-details .record-pending-status{color:#9a742f}
+.record-details .record-complete-status{color:#25815b}
+@media(max-width:520px){.account-record summary{gap:9px;padding:13px 11px}.record-brand-mark,.record-type-mark{width:36px;height:36px;flex-basis:36px}.record-main-copy strong{font-size:12px}.record-main-copy small{font-size:10px;max-width:145px}.record-amount{font-size:12px}.record-details{padding:14px 12px;gap:12px}.record-chevron{font-size:18px}}
