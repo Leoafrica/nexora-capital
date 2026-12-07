@@ -950,15 +950,41 @@ function App() {
                 </div>
 
                 {(workspace.profile?.account_tier || 'tier_1') === 'tier_1' && (
-                  <article className="support-contact-item pending-bonus-history">
-                    <strong>PENDING BONUS · {formatMoney(100, 'USD')} · AWAITING DEPOSIT</strong>
-                    <p>Tier 1 welcome bonus. Awaiting a qualifying deposit of at least $100. This bonus has not been credited to your available balance.</p>
-                  </article>
+                  <details className="account-record bonus-record">
+                    <summary>
+                      <span className="record-brand-mark">N</span>
+                      <span className="record-main-copy"><strong>Tier 1 Welcome Bonus</strong><small>Nexora Capital & Investments · Bonus offer</small></span>
+                      <span className="record-amount bonus-amount">+{formatMoney(100, 'USD')}<small>Pending</small></span>
+                      <span className="record-chevron" aria-hidden="true">⌄</span>
+                    </summary>
+                    <div className="record-details">
+                      <div><small>Company</small><strong>Nexora Capital & Investments</strong></div>
+                      <div><small>Record type</small><strong>Tier 1 welcome bonus</strong></div>
+                      <div><small>Bonus amount</small><strong>{formatMoney(100, 'USD')}</strong></div>
+                      <div><small>Status</small><strong className="record-pending-status">Pending · Awaiting qualifying deposit</strong></div>
+                      <div className="record-detail-wide"><small>Qualification</small><strong>A qualifying deposit of at least $100 is required.</strong></div>
+                      <div className="record-detail-wide"><small>Balance impact</small><strong>This is a pending offer and has not been credited to your account balance.</strong></div>
+                    </div>
+                  </details>
                 )}
-                {workspace.transactions.length ? workspace.transactions.map(item => <article className="support-contact-item" key={item.id}>
-                  <strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()} · {formatMoney(item.amount,item.currency)} · {item.status.toUpperCase()}</strong>
-                  <p>{item.description || item.reference || 'Account transaction'} · {new Date(item.created_at).toLocaleString()}</p>
-                </article>) : <div className="empty-activity">{workspaceLoading ? 'Loading transaction history...' : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}</div>}
+                {workspace.transactions.length ? workspace.transactions.map(item => (
+                  <details className="account-record" key={item.id}>
+                    <summary>
+                      <span className="record-type-mark">{item.transaction_type === 'deposit' ? '↓' : item.transaction_type === 'withdrawal' ? '↑' : item.transaction_type === 'investment' ? '◈' : '↔'}</span>
+                      <span className="record-main-copy"><strong>{item.transaction_type.replaceAll('_',' ').replace(/\\b\\w/g, letter => letter.toUpperCase())}</strong><small>{item.description || item.reference || 'Account transaction'}</small></span>
+                      <span className="record-amount">{formatMoney(item.amount,item.currency)}<small className={item.status === 'completed' ? 'record-complete-status' : 'record-pending-status'}>{item.status.replaceAll('_',' ')}</small></span>
+                      <span className="record-chevron" aria-hidden="true">⌄</span>
+                    </summary>
+                    <div className="record-details">
+                      <div><small>Transaction type</small><strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()}</strong></div>
+                      <div><small>Amount</small><strong>{formatMoney(item.amount,item.currency)}</strong></div>
+                      <div><small>Status</small><strong className={item.status === 'completed' ? 'record-complete-status' : 'record-pending-status'}>{item.status.replaceAll('_',' ').toUpperCase()}</strong></div>
+                      <div><small>Date</small><strong>{new Date(item.created_at).toLocaleString()}</strong></div>
+                      <div className="record-detail-wide"><small>Description</small><strong>{item.description || 'No additional description provided.'}</strong></div>
+                      {item.reference && <div className="record-detail-wide"><small>Reference</small><strong>{item.reference}</strong></div>}
+                    </div>
+                  </details>
+                )) : <div className="empty-activity">{workspaceLoading ? 'Loading transaction history...' : 'No transactions available yet. Your account activity will appear here when transactions are recorded.'}</div>}
               </div>
 
               <p className="stock-demo-note">
