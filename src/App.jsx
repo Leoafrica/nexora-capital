@@ -791,10 +791,16 @@ function App() {
           )}
 
           {active === 'Stock Markets' && (
-            <section className="dash-panel inner-page">
-              <span>GLOBAL MARKETS</span>
-              <h3>Explore stock markets</h3>
-              <p>Explore market instruments and send the amount you would like the investment team to review.</p>
+            <section className="dash-panel inner-page market-page">
+              <header className="market-page-header">
+                <div>
+                  <span className="market-page-eyebrow">NEXORA · INVESTMENT MARKETS</span>
+                  <h3>Explore the markets</h3>
+                  <p>Browse listed companies and configured instruments, then submit an investment request for team review.</p>
+                </div>
+                <div className="market-page-mark" aria-hidden="true">N</div>
+              </header>
+              <div className="market-data-disclaimer"><span className="market-data-dot"></span> Market data connection pending <span>·</span> Prices are not live</div>
               {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
               <div className="market-overview">
                 <div className="market-overview-heading">
@@ -802,7 +808,7 @@ function App() {
                     <span>GLOBAL EXCHANGES</span>
                     <h3>World market overview</h3>
                   </div>
-                  <span className="market-status">SETUP IN PROGRESS DATA</span>
+                  <span className="market-status">REFERENCE MARKETS</span>
                 </div>
 
                 <div className="global-market-grid">
@@ -810,7 +816,7 @@ function App() {
                     <span>🇺🇸 United States</span>
                     <h4>S&P 500</h4>
                     <p>US equities market</p>
-                    <small>Currency: USD ($)</small>
+                    <small>Reference index · Quote unavailable</small>
                   </article>
 
                   <article className="global-market-card">
@@ -870,7 +876,7 @@ function App() {
                         <span>COMPANY DIRECTORY</span>
                         <h3>Explore companies</h3>
                       </div>
-                      <span className="market-status">COMPANY DIRECTORY</span>
+                      <span className="market-status">BROWSE LISTINGS</span>
                     </div>
 
                     <div className="stock-list">
@@ -905,10 +911,10 @@ function App() {
                       const quoteRecord = instrument.market_quotes
                       const quote = Array.isArray(quoteRecord) ? quoteRecord[0] : quoteRecord
                       const saved = workspace.watchlist.some(item => item.instrument_id === instrument.id)
-                      return <article className="stock-list-card" key={instrument.id}>
+                      return <article className="stock-list-card instrument-card" key={instrument.id}>
                         <div className="stock-company-info"><strong>{instrument.symbol}</strong><div><h4>{instrument.name}</h4><span>{instrument.exchange || instrument.asset_type}</span></div></div>
-                        <div className="stock-currency"><span>{quote?.price != null ? formatMoney(quote.price,instrument.currency) : 'Quote not connected'}</span><small>{quote?.as_of ? new Date(quote.as_of).toLocaleString() : instrument.currency}</small></div>
-                        <button className="auth-text-button" type="button" onClick={async () => {
+                        <div className="stock-currency instrument-quote"><span>{quote?.price != null ? formatMoney(quote.price,instrument.currency) : '—'}</span><small>{quote?.as_of ? `Updated ${new Date(quote.as_of).toLocaleString()}` : 'Quote unavailable'}</small></div>
+                        <button className="watchlist-action" type="button" onClick={async () => {
                           try {
                             if (saved) {
                               const row = workspace.watchlist.find(item => item.instrument_id === instrument.id)
@@ -917,7 +923,7 @@ function App() {
                             setWorkspace(await loadCustomerWorkspace(session.user.id))
                           } catch (error) { setWorkspaceError(error.message || 'Watchlist could not be updated.') }
                         }}>{saved ? 'Remove from watchlist' : 'Add to watchlist'}</button>
-                        <form className="staff-action-form" onSubmit={async event => {
+                        <form className="market-request-form" onSubmit={async event => {
                           event.preventDefault()
                           const form = event.currentTarget
                           const values = new FormData(form)
@@ -934,9 +940,9 @@ function App() {
                             setOrderBusy(false)
                           }
                         }}>
-                          <label>Amount to invest ({instrument.currency})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
-                          <label>Note for staff (optional)<input name="note" maxLength="500" placeholder="Add any instructions for the team" /></label>
-                          <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Sending request…' : workspace.account?.account_status === 'active' ? 'Send investment request' : 'Account activation required'}</button>
+                          <label>Investment amount ({instrument.currency})<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" /></label>
+                          <label>Message to investment team <span className="optional-label">Optional</span><input name="note" maxLength="500" placeholder="Add a note or instruction" /></label>
+                          <button className="market-request-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Sending request…' : workspace.account?.account_status === 'active' ? 'Send investment request' : 'Account activation required'}</button>
                         </form>
                       </article>
                     })}
@@ -953,7 +959,7 @@ function App() {
                   {!(workspace.watchlist || []).length && <p className="settings-privacy-note">Add instruments to your watchlist to keep them together.</p>}
                 </section>
                 <div className="empty-activity">
-                  Market prices and trading are not connected yet. These features are being configured.
+                  Market catalogue only. Live quotes, order execution and settlement are not connected.
                 </div>
               </div>
             </section>
