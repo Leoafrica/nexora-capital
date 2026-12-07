@@ -84,7 +84,21 @@ function App() {
   const [authPassword, setAuthPassword] = useState('')
   const [authMessage, setAuthMessage] = useState('')
   const [authOtp, setAuthOtp] = useState('')
-  const [active, setActive] = useState('Overview')
+  const [active, setActiveState] = useState(() => {
+    try { return localStorage.getItem('nexora_customer_active_page') || 'Overview' } catch { return 'Overview' }
+  })
+  const [activeHistory, setActiveHistory] = useState([])
+  const setActive = (next) => {
+    setActiveHistory(previous => active === next ? previous : [...previous.slice(-19), active])
+    setActiveState(next)
+  }
+  const goBack = () => {
+    setActiveHistory(previous => {
+      const next = previous[previous.length - 1] || 'Overview'
+      setActiveState(next)
+      return previous.slice(0, -1)
+    })
+  }
   const [accountSection, setAccountSection] = useState('menu')
   const [selectedCategory, setSelectedCategory] = useState('technology')
   const [mfaFactors, setMfaFactors] = useState([])
@@ -190,7 +204,6 @@ function App() {
         setPage('mfa')
       } else {
         setPage('dashboard')
-        setActive('Overview')
       }
     } catch (error) {
       setMfaError(error.message || 'Could not check authenticator status.')
@@ -330,6 +343,9 @@ function App() {
     if (error) { setAuthMessage(error.message); return }
     setSession(null)
     setPage('home')
+    setActiveState('Overview')
+    setActiveHistory([])
+    try { localStorage.removeItem('nexora_customer_active_page') } catch {}
     window.scrollTo(0, 0)
   }
 
@@ -339,6 +355,12 @@ function App() {
   const profileAvatarUrl = workspace.profile?.avatar_path ? supabase.storage.from('profile-photos').getPublicUrl(workspace.profile.avatar_path).data.publicUrl : ''
   const completedTotal = (types) => workspace.transactions.filter(item => types.includes(item.transaction_type) && item.status === 'completed').reduce((sum, item) => sum + Number(item.amount || 0), 0)
   const accountCurrency = workspace.account?.account_currency || 'USD'
+
+  useEffect(() => {
+    if (session?.user?.id && page === 'dashboard') {
+      try { localStorage.setItem('nexora_customer_active_page', active) } catch {}
+    }
+  }, [active, session?.user?.id, page])
 
   useEffect(() => {
     if (active !== 'My Account') setAccountSection('menu')
@@ -511,9 +533,12 @@ function App() {
 
         <main className="dash-main">
           <header className="dash-topbar">
-            <div>
-              <span className="dash-greeting">NEXORA CUSTOMER PORTAL</span>
-              <h2>{active}</h2>
+            <div className="dash-heading-group">
+              <button type="button" className="dash-back-button" onClick={goBack} aria-label="Go back">← Back</button>
+              <div>
+                <span className="dash-greeting">NEXORA CUSTOMER PORTAL</span>
+                <h2>{active}</h2>
+              </div>
             </div>
             <div className="dash-top-actions">
               <button
