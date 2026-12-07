@@ -76,7 +76,7 @@ export async function loadStaffWorkspace(roles = []) {
   const isAdmin = roles.includes('admin')
   const canManageProducts = roles.some(role => ['admin','manager'].includes(role))
   const results = await Promise.all([
-    supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at').order('created_at', { ascending: false }).limit(100),
+    supabase.from('profiles').select('user_id,full_name,phone,country_code,created_at,account_tier,tier3_status,tier3_review_note,identity_document_path,proof_of_address_path').order('created_at', { ascending: false }).limit(100),
     canSeeFinance
       ? supabase.from('customer_accounts').select('user_id,account_reference,account_currency,account_status,created_at').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
@@ -100,6 +100,17 @@ export async function loadStaffWorkspace(roles = []) {
     canManageProducts ? supabase.from('market_instruments').select('*').order('symbol').limit(200) : Promise.resolve({ data: [], error: null }),
   ])
   for (const result of results) if (result.error) throw result.error
+  const customers = results[0].data || []
+  for (const customer of customers) {
+    if (customer.identity_document_path) {
+      const { data } = await supabase.storage.from('customer-kyc').createSignedUrl(customer.identity_document_path, 300)
+      customer.identity_document_url = data?.signedUrl || null
+    }
+    if (customer.proof_of_address_path) {
+      const { data } = await supabase.storage.from('customer-kyc').createSignedUrl(customer.proof_of_address_path, 300)
+      customer.proof_of_address_url = data?.signedUrl || null
+    }
+  }
   return {
     customers: results[0].data || [],
     accounts: results[1].data || [],
@@ -217,6 +228,44 @@ export async function updateCustomerProfile({ userId, fullName, phone, countryCo
   if (error) throw error
   const { error: authError } = await supabase.auth.updateUser({ data: { full_name: fullName.trim() } })
   if (authError) throw authError
+}
+
+
+export async function submitCustomerTierDetails({ userId, dateOfBirth, residentialAddress, identityFile, proofFile }) {
+  const allowed = ['application/pdf', 'image/jpeg', 'image/png']
+  const upload = async (file, kind) => {
+    if (!file || !file.size) return null
+    if (!allowed.includes(file.type)) throw new Error('Please upload a PDF, JPG or PNG document.')
+    if (file.size > 10 * 1024 * 1024) throw new Error('Each document must be 10 MB or smaller.')
+    const extension = file.name.split('.').pop()?.toLowerCase() || 'bin'
+    const path = `${userId}/${kind}-${Date.now()}.${extension}`
+    const { error } = await supabase.storage.from('customer-kyc').upload(path, file, { upsert: false, contentType: file.type })
+    if (error) throw error
+    return path
+  }
+  const [identityPath, proofPath] = await Promise.all([
+    upload(identityFile, 'identity'),
+    upload(proofFile, 'address-proof'),
+  ])
+  const update = {
+    date_of_birth: dateOfBirth || null,
+    residential_address: residentialAddress.trim(),
+    updated_at: new Date().toISOString(),
+    tier3_status: identityPath || proofPath ? 'pending' : undefined,
+  }
+  if (identityPath) update.identity_document_path = identityPath
+  if (proofPath) update.proof_of_address_path = proofPath
+  const { error } = await supabase.from('profiles').update(update).eq('user_id', userId)
+  if (error) throw error
+}
+
+export async function reviewCustomerTier3(userId, approved, note = '') {
+  const { error } = await supabase.rpc('admin_review_customer_tier3', {
+    p_user_id: userId,
+    p_approved: approved,
+    p_note: note || null,
+  })
+  if (error) throw error
 }
 
 export async function changeCustomerPassword(password) {
