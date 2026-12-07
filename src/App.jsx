@@ -853,6 +853,10 @@ function App() {
               <span>ACCOUNT SERVICES</span>
               <h3>Deposit</h3>
               <p>Review the status of deposit services for your Nexora account.</p>
+              <div className="deposit-bonus-reminder">
+                <strong>Tier 1 welcome bonus: $100</strong>
+                <p>A qualifying deposit of at least $100 is required. Deposit services are not yet active, so no payment should be sent until verified instructions are displayed here.</p>
+              </div>
               <div className="settings-group deposit-methods-panel">
                 <div className="settings-group-heading"><span>ADD FUNDS</span><h3>Choose a deposit method</h3></div>
                 <p>Select your preferred method. Payment instructions will be added after the receiving accounts and processing arrangements are configured.</p>
@@ -948,6 +952,14 @@ function App() {
                   <span>Registered customer</span>
                 </div>
                 <span className="market-status">CUSTOMER ACCOUNT</span>
+              </div>
+
+              <div className="tier-bonus-offer">
+                <div className="tier-bonus-top"><span>TIER 1 WELCOME OFFER</span><strong>$100</strong></div>
+                <h3>Welcome bonus available</h3>
+                <p>Make a qualifying deposit of at least <strong>$100</strong> to become eligible to claim this $100 bonus.</p>
+                <small>This is a pending promotional offer, not part of your available balance. It will only be credited after the qualifying deposit is received and verified, subject to the published offer terms.</small>
+                <button type="button" className="auth-text-button" onClick={() => setActive('Deposits')}>View deposit options</button>
               </div>
 
               <div className="account-details-grid">
