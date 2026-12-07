@@ -495,6 +495,13 @@ function App() {
                   <h2>{formatMoney(calculateInvestedValue(workspace.positions), workspace.account?.account_currency || 'USD')}</h2>
                   <small>Based on recorded portfolio positions</small>
                 </article>
+                {(workspace.profile?.account_tier || 'tier_1') === 'tier_1' && (
+                  <article className="dash-stat bonus-balance-stat">
+                    <span>BONUS</span>
+                    <h2>{formatMoney(100, 'USD')}</h2>
+                    <small>Pending · $100 qualifying deposit required</small>
+                  </article>
+                )}
               </section>
 
               <section className="mobile-service-grid" aria-label="Quick banking services">
