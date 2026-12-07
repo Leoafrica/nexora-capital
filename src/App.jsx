@@ -124,6 +124,53 @@ function WorldCurrencyOverview() {
     })}
   </div>
 }
+function NexoraSupportAssistant({ userId, onTicketCreated }) {
+  const [question, setQuestion] = useState('')
+  const [messages, setMessages] = useState([{ role: 'assistant', text: 'Hello! I am Nexora’s automated support guide. Ask me how to use deposits, withdrawals, investments, your account or other website features.' }])
+  const [sending, setSending] = useState(false)
+  const [lastAnswer, setLastAnswer] = useState('')
+  const answerFor = (value) => {
+    const q = value.toLowerCase()
+    if (/deposit|fund|pay in|add money|payment/.test(q)) return 'To deposit: 1) Open Deposits in your account. 2) Enter the amount and choose a payment method. 3) Submit the request. 4) Wait for staff to send available payment details. 5) Transfer using those details and submit your payment reference before the instructions expire. Staff must verify the payment before your account is credited.'
+    if (/withdraw|cash out|payout/.test(q)) return 'To request a withdrawal: 1) Open Withdraw. 2) Enter the amount. 3) Choose an available method and provide the destination details. 4) Submit your request. 5) Track it in withdrawal history. Staff review the request; an approved status alone does not prove that funds have been sent.'
+    if (/invest|investment|plan|bitcoin|gold|real estate|equity/.test(q)) return 'Open Invest to review the available investment plans, select one, enter your intended amount and choose a duration of at least 12 months. The current minimum request is USD 100. Your request is sent to the Nexora team for review. A request or approval does not itself execute a trade or guarantee returns.'
+    if (/register|sign ?up|login|log in|account|approval|activate/.test(q)) return 'Create your customer account using the registration form, then sign in. New accounts may show Pending until an administrator reviews and activates them. If you cannot access an already registered account, use the password reset option on the sign-in screen.'
+    if (/portfolio|holding|market|stock|price|quote|balance/.test(q)) return 'Open My Portfolio to review your account information and portfolio records. Open Stock Markets to browse available instruments and displayed market quotes. Some market prices may be delayed or unavailable. Contact staff if a displayed account record looks incorrect.'
+    if (/ticket|support|staff|human|agent|complaint/.test(q)) return 'You can send a message here and I will create a support ticket with a unique Support ID. Staff can then review your request and follow up. Keep your Support ID for reference.'
+    if (/password|otp|security|scam|fraud/.test(q)) return 'Never share your password, one-time passcode (OTP), full card details or account recovery codes with anyone, including someone claiming to be support. Nexora support does not need your password or OTP to investigate a request.'
+    return 'I do not have a verified answer for that question yet. Send the details in this chat and I will create a support ticket so the Nexora team can follow up. Please do not include passwords or OTPs.'
+  }
+  async function send(event) {
+    event.preventDefault()
+    const text = question.trim()
+    if (!text || sending) return
+    const answer = answerFor(text)
+    setMessages(current => [...current, { role: 'customer', text }, { role: 'assistant', text: answer }])
+    setLastAnswer(text)
+    setQuestion('')
+  }
+  async function createTicket() {
+    if (!lastAnswer || sending) return
+    setSending(true)
+    try {
+      const ticket = await submitSupportTicket({ userId, subject: 'Support assistant enquiry', message: lastAnswer })
+      setMessages(current => [...current, { role: 'assistant', text: 'Your request has been sent to the Nexora support team. Your Support ID is ' + (ticket.ticket_number || ticket.id) + '. You can track it in Support history.' }])
+      setLastAnswer('')
+      if (onTicketCreated) await onTicketCreated()
+    } catch (error) {
+      setMessages(current => [...current, { role: 'assistant', text: error.message || 'I could not create your support ticket. Please try again.' }])
+    } finally { setSending(false) }
+  }
+  return <section className="nexora-ai-support">
+    <div className="nexora-ai-heading"><span className="nexora-ai-mark">N</span><div><strong>Nexora Support Assistant</strong><small>Automated website guide · Available anytime</small></div><span className="nexora-ai-online">ONLINE</span></div>
+    <div className="nexora-ai-topics">{['How do I deposit?','How do I withdraw?','How do investments work?','How do I activate my account?'].map(item => <button type="button" key={item} onClick={() => { setQuestion(item); }}>{item}</button>)}</div>
+    <div className="nexora-ai-messages" aria-live="polite">{messages.map((item,index) => <div className={'nexora-ai-message ' + item.role} key={index}>{item.text}</div>)}</div>
+    <form className="nexora-ai-compose" onSubmit={send}><input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about deposits, withdrawals, investments..." aria-label="Ask Nexora support" /><button type="submit" disabled={!question.trim()}>Ask</button></form>
+    {lastAnswer && <button type="button" className="nexora-ai-ticket" onClick={createTicket} disabled={sending}>{sending ? 'Creating ticket…' : 'Send this question to staff'}</button>}
+    <p className="nexora-ai-disclaimer">This assistant provides website guidance only. It cannot verify payments, change balances, approve requests or execute investments.</p>
+  </section>
+}
+
 function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
@@ -1895,12 +1942,13 @@ function App() {
                 </div>
               </div>
 
+              <NexoraSupportAssistant userId={session.user.id} onTicketCreated={async () => setWorkspace(await loadCustomerWorkspace(session.user.id))} />
               <div className="settings-group">
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
                 {(workspace.tickets || []).length ? (workspace.tickets || []).map(ticket => (
                   <article className="support-contact-item" key={ticket.id}>
-                    <strong>{ticket.subject} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
-                    <p>{ticket.message}</p>
+                    <strong>{ticket.ticket_number || ticket.id} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
+                    <p>{ticket.subject} — {ticket.message}</p>
                   </article>
                 )) : <p className="settings-privacy-note">Your support requests will appear here after submission.</p>}
               </div>
@@ -1917,13 +1965,14 @@ function App() {
                   setSupportBusy(true)
                   setSupportMessage('')
                   try {
-                    await submitSupportTicket({
+                    const ticket = await submitSupportTicket({
                       userId: session.user.id,
                       subject: String(values.get('subject') || ''),
                       message: String(values.get('message') || ''),
                     })
                     form.reset()
-                    setSupportMessage('Your support request has been submitted.')
+                    setWorkspace(await loadCustomerWorkspace(session.user.id))
+                    setSupportMessage('Your support request has been submitted. Support ID: ' + (ticket.ticket_number || ticket.id))
                   } catch (error) {
                     setSupportMessage(error.message || 'Your request could not be submitted.')
                   } finally {
