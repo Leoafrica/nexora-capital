@@ -27,7 +27,7 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('portfolio_positions').select('*, market_instruments(name,symbol,market_quotes(price,as_of)), investment_products(name)').eq('user_id', userId).order('updated_at', { ascending: false }),
     supabase.from('ledger_transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
     supabase.from('withdrawal_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
-    supabase.from('support_tickets').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
+    supabase.from('support_tickets').select('*, support_ticket_messages(id,sender_role,message,created_at)').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
     supabase.from('notifications').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(30),
     supabase.from('announcements').select('*').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
     supabase.from('user_roles').select('role').eq('user_id', userId),
@@ -64,15 +64,11 @@ export async function loadCustomerWorkspace(userId) {
 }
 
 export async function submitSupportTicket({ userId, subject, message }) {
-  const { data, error } = await supabase.from('support_tickets').insert({
-    user_id: userId,
-    subject: subject.trim(),
-    message: message.trim(),
-    category: 'general',
-    status: 'open',
-  }).select('id,ticket_number,status,created_at').single()
+  const { data, error } = await supabase.rpc('customer_send_support_message', { p_message: message.trim() })
   if (error) throw error
-  return data
+  const ticket = Array.isArray(data) ? data[0] : data
+  if (!ticket?.ticket_id) throw new Error('The support request could not be confirmed.')
+  return { id: ticket.ticket_id, ticket_number: ticket.ticket_number, status: ticket.ticket_status, message_id: ticket.message_id }
 }
 
 export function calculateInvestedValue(positions) {
