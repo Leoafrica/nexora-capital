@@ -971,7 +971,7 @@ function App() {
                   <details className="account-record" key={item.id}>
                     <summary>
                       <span className="record-type-mark">{item.transaction_type === 'deposit' ? '↓' : item.transaction_type === 'withdrawal' ? '↑' : item.transaction_type === 'investment' ? '◈' : '↔'}</span>
-                      <span className="record-main-copy"><strong>{item.transaction_type.replaceAll('_',' ').replace(/\\b\\w/g, letter => letter.toUpperCase())}</strong><small>{item.description || item.reference || 'Account transaction'}</small></span>
+                      <span className="record-main-copy"><strong>{item.transaction_type.replaceAll('_',' ').toUpperCase()}</strong><small>{item.description || item.reference || 'Account transaction'}</small></span>
                       <span className="record-amount">{formatMoney(item.amount,item.currency)}<small className={item.status === 'completed' ? 'record-complete-status' : 'record-pending-status'}>{item.status.replaceAll('_',' ')}</small></span>
                       <span className="record-chevron" aria-hidden="true">⌄</span>
                     </summary>
