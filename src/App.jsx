@@ -65,6 +65,7 @@ function App() {
   const [orderMessage, setOrderMessage] = useState('')
   const [withdrawalBusy, setWithdrawalBusy] = useState(false)
   const [withdrawalMessage, setWithdrawalMessage] = useState('')
+  const [selectedDepositMethod, setSelectedDepositMethod] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
   const [passwordBusy, setPasswordBusy] = useState(false)
@@ -849,10 +850,30 @@ function App() {
               <span>ACCOUNT SERVICES</span>
               <h3>Deposit</h3>
               <p>Review the status of deposit services for your Nexora account.</p>
-              <div className="settings-group">
-                <div className="settings-group-heading"><span>ADD FUNDS</span><h3>Deposit options</h3></div>
-                <p>Deposit instructions and payment options will appear here once a verified payment provider and settlement account have been connected.</p>
-                <div className="auth-message" role="status">Deposits are not available yet. Please do not send funds to any personal account or unverified payment destination.</div>
+              <div className="settings-group deposit-methods-panel">
+                <div className="settings-group-heading"><span>ADD FUNDS</span><h3>Choose a deposit method</h3></div>
+                <p>Select your preferred method. Payment instructions will be added after the receiving accounts and processing arrangements are configured.</p>
+                <div className="deposit-method-grid">
+                  {[
+                    { name: 'Bank Transfer', detail: 'Domestic bank payment', icon: '↗' },
+                    { name: 'Western Union', detail: 'International money transfer', icon: 'W' },
+                    { name: 'Zelle', detail: 'US bank-to-bank payments', icon: 'Z' },
+                    { name: 'Venmo', detail: 'Digital wallet payments', icon: 'V' },
+                    { name: 'Gift Card', detail: 'Gift card deposit option', icon: '▧' },
+                  ].map(method => (
+                    <button type="button" key={method.name} className={`deposit-method-card ${selectedDepositMethod === method.name ? 'selected' : ''}`} onClick={() => setSelectedDepositMethod(method.name)}>
+                      <span className="deposit-method-icon">{method.icon}</span>
+                      <span className="deposit-method-copy"><strong>{method.name}</strong><small>{method.detail}</small></span>
+                      <span className="deposit-method-status">Coming soon</span>
+                    </button>
+                  ))}
+                </div>
+                {selectedDepositMethod && (
+                  <div className="deposit-method-notice" role="status">
+                    <strong>{selectedDepositMethod}</strong>
+                    <p>This deposit method is being configured. No payment details or transfer instructions are available yet. Please do not send money or gift cards.</p>
+                  </div>
+                )}
               </div>
               <div className="transaction-history-panel">
                 <div className="transaction-history-heading"><div><span>ACCOUNT RECORDS</span><h3>Recent deposits</h3></div></div>
