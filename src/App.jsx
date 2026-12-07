@@ -800,7 +800,7 @@ function App() {
                 </div>
                 <div className="market-page-mark" aria-hidden="true">N</div>
               </header>
-              <div className="market-data-disclaimer"><span className="market-data-dot"></span> Market data connection pending <span>·</span> Prices are not live</div>
+              <div className="market-data-disclaimer"><span className="market-data-dot"></span> Market data connected <span>·</span> Delayed quotes; some listings awaiting coverage</div>
               {orderMessage && <div className="auth-message" role="status">{orderMessage}</div>}
               <div className="market-overview">
                 <div className="market-overview-heading">
