@@ -112,7 +112,7 @@ export async function loadStaffWorkspace(roles = []) {
     }
   }
   return {
-    customers: results[0].data || [],
+    customers,
     accounts: results[1].data || [],
     withdrawals: results[2].data || [],
     transactions: results[3].data || [],
