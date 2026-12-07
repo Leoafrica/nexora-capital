@@ -1134,7 +1134,7 @@ function App() {
                   <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save Tier 2 details / submit documents'}</button>
                 </form>
               </div>
-              </div>
+              </div>}
             </section>
           )}
 
