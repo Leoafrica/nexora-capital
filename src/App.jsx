@@ -150,7 +150,8 @@ function NexoraSupportAssistant({ userId, tickets = [], onTicketCreated }) {
     const channel = supabase.channel('customer-support-' + currentTicket.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_ticket_messages', filter: 'ticket_id=eq.' + currentTicket.id }, refreshMessages)
       .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    const timer = window.setInterval(refreshMessages, 10000)
+    return () => { window.clearInterval(timer); supabase.removeChannel(channel) }
   }, [currentTicket?.id])
   const answerFor = (value) => {
     const q = value.toLowerCase()
@@ -1947,7 +1948,7 @@ function App() {
                 <div className="settings-group-heading"><span>YOUR REQUESTS</span><h3>Support history</h3></div>
                 {(workspace.tickets || []).length ? (workspace.tickets || []).map(ticket => (
                   <article className="support-contact-item" key={ticket.id}>
-                    <strong>{ticket.ticket_number || ticket.id} · {ticket.status.replaceAll('_', ' ').toUpperCase()}</strong>
+                    <strong>{ticket.ticket_number || ticket.id} · {(ticket.expired_at ? 'EXPIRED' : ticket.status.replaceAll('_', ' ').toUpperCase())}</strong>
                     <p>{ticket.subject}</p>
                     {(ticket.support_ticket_messages || []).map(item => <p key={item.id}><strong>{item.sender_role === 'customer' ? 'You' : 'Nexora team'}:</strong> {item.message}</p>)}
                     <small>Last activity: {new Date(ticket.last_activity_at || ticket.updated_at || ticket.created_at).toLocaleString()}</small>
