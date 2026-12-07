@@ -420,7 +420,6 @@ function App() {
               <small>{workspace.account?.account_status === 'active' ? 'Active customer' : 'Account setup in progress'}</small>
             </div>
             <strong className="dash-profile-initials">{initials}</strong>
-            <span className="dash-profile-chevron" aria-hidden="true">›</span>
           </button>
 
           <span className="dash-label">WORKSPACE</span>
