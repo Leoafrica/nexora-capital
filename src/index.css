@@ -2462,3 +2462,92 @@ button {
   .global-market-card p { margin-bottom: 10px; font-size: 10px; line-height: 1.4; }
   .global-market-card small { padding-top: 8px; font-size: 9px; line-height: 1.35; }
 }
+
+
+/* Nexora catalogue: polished two-column instrument tiles */
+.stock-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+.stock-list .instrument-card {
+  min-width: 0;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid #e7eaf0;
+  border-radius: 13px;
+  background: linear-gradient(155deg, #ffffff 0%, #fafbfd 100%);
+  box-shadow: 0 4px 14px rgba(20, 39, 64, .045);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.stock-list .instrument-card:hover {
+  border-color: #c8b17e;
+  box-shadow: 0 8px 20px rgba(20, 39, 64, .08);
+  transform: translateY(-2px);
+}
+.stock-list .instrument-card .stock-company-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.stock-list .instrument-card .stock-company-info > strong {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 10px;
+}
+.stock-list .instrument-card .stock-company-info > div {
+  min-width: 0;
+  flex: 1;
+}
+.stock-list .instrument-card .stock-company-info h4 {
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.stock-list .instrument-card .stock-company-info span {
+  display: block;
+  font-size: 10px;
+}
+.stock-list .instrument-card .instrument-quote {
+  width: 100%;
+  text-align: left;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f3;
+}
+.stock-list .instrument-card .instrument-quote span {
+  font-size: 15px;
+}
+.stock-list .instrument-card .instrument-quote small {
+  font-size: 9px;
+  line-height: 1.4;
+}
+.stock-list .instrument-card .watchlist-action {
+  justify-self: start;
+  font-size: 10px;
+}
+.stock-list .instrument-card .market-request-details {
+  width: 100%;
+}
+.stock-list .instrument-card .market-request-form {
+  grid-template-columns: 1fr;
+  padding: 11px;
+}
+@media (max-width: 600px) {
+  .stock-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stock-list .instrument-card { min-height: 185px; padding: 12px 10px; gap: 11px; border-radius: 11px; }
+  .stock-list .instrument-card .stock-company-info { gap: 8px; }
+  .stock-list .instrument-card .stock-company-info > strong { width: 32px; height: 32px; border-radius: 8px; font-size: 9px; }
+  .stock-list .instrument-card .stock-company-info h4 { font-size: 11px; line-height: 1.3; }
+  .stock-list .instrument-card .stock-company-info span { font-size: 9px; }
+  .stock-list .instrument-card .instrument-quote span { font-size: 13px; }
+  .stock-list .instrument-card .instrument-quote small { font-size: 8px; }
+  .stock-list .instrument-card .watchlist-action { font-size: 9px; }
+}
