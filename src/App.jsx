@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './index.css'
 import { STOCK_CATEGORIES } from './data/stockCategories'
 import { STOCKS } from './data/stocks'
-import { loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, creditCustomerAccount, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
+import { submitCustomerTierDetails, reviewCustomerTier3, loadCustomerWorkspace, loadStaffWorkspace, setStaffRole, setCustomerAccountStatus, creditCustomerAccount, reviewWithdrawal, updateSupportTicket, publishAnnouncement, submitInvestmentOrder, saveInvestmentProduct, reviewInvestmentOrder, markNotificationRead, sendPasswordResetLink, submitWithdrawalRequest, saveMarketInstrument, addToWatchlist, removeFromWatchlist, updateCustomerProfile, changeCustomerPassword, submitSupportTicket, calculateInvestedValue, calculatePortfolioValue, formatMoney } from './lib/account'
 
 const signupCountries = [
   { code: 'NG', name: 'Nigeria', dial: '+234' }, { code: 'GH', name: 'Ghana', dial: '+233' }, { code: 'KE', name: 'Kenya', dial: '+254' }, { code: 'ZA', name: 'South Africa', dial: '+27' }, { code: 'US', name: 'United States', dial: '+1' }, { code: 'GB', name: 'United Kingdom', dial: '+44' }, { code: 'CA', name: 'Canada', dial: '+1' }, { code: 'IN', name: 'India', dial: '+91' }, { code: 'AE', name: 'United Arab Emirates', dial: '+971' }, { code: 'AU', name: 'Australia', dial: '+61' }, { code: 'DE', name: 'Germany', dial: '+49' }, { code: 'FR', name: 'France', dial: '+33' }, { code: 'CN', name: 'China', dial: '+86' }, { code: 'TR', name: 'Türkiye', dial: '+90' }, { code: 'BR', name: 'Brazil', dial: '+55' },
@@ -69,6 +69,8 @@ function App() {
   const [selectedDepositMethod, setSelectedDepositMethod] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
   const [profileMessage, setProfileMessage] = useState('')
+  const [tierMessage, setTierMessage] = useState('')
+  const [tierBusy, setTierBusy] = useState(false)
   const [passwordBusy, setPasswordBusy] = useState(false)
   const [passwordMessage, setPasswordMessage] = useState('')
 
@@ -989,6 +991,39 @@ function App() {
                 </form>
               </div>
               <p className="stock-demo-note">Your email address is managed by secure sign-in settings. Profile changes are saved to your Nexora account.</p>
+
+              <div className="tier-verification-panel">
+                <div className="tier-heading"><div><span>ACCOUNT VERIFICATION</span><h3>Your account tier</h3></div><strong className={`tier-pill ${workspace.profile?.account_tier || 'tier_1'}`}>{(workspace.profile?.account_tier || 'tier_1').replace('_',' ').toUpperCase()}</strong></div>
+                <div className="tier-progress-track"><span className={`tier-progress-fill ${workspace.profile?.account_tier || 'tier_1'}`}></span></div>
+                <div className="tier-steps"><span className={(workspace.profile?.account_tier || 'tier_1') === 'tier_1' ? 'current' : 'complete'}>Tier 1</span><span>{workspace.profile?.account_tier === 'tier_3' ? 'complete' : workspace.profile?.account_tier === 'tier_2' ? 'current' : ''}Tier 2</span><span>{workspace.profile?.account_tier === 'tier_3' ? 'current' : ''}Tier 3</span></div>
+                <p>{workspace.profile?.account_tier === 'tier_3' ? 'Your identity verification has been approved.' : workspace.profile?.tier3_status === 'pending' ? 'Your documents have been submitted and are awaiting administrator review.' : workspace.profile?.tier3_status === 'rejected' ? 'Your Tier 3 verification was not approved. Review the note below and submit updated documents.' : workspace.profile?.account_tier === 'tier_2' ? 'Tier 2 reached. Submit identity and proof-of-address documents for Tier 3 review.' : 'Complete your personal details below to progress to Tier 2.'}</p>
+                {workspace.profile?.tier3_review_note && <small className="tier-review-note">Review note: {workspace.profile.tier3_review_note}</small>}
+              </div>
+              <div className="settings-group">
+                <div className="settings-group-heading"><span>TIER 2</span><h3>Personal verification details</h3></div>
+                <form className="staff-action-form" onSubmit={async event => {
+                  event.preventDefault()
+                  const values = new FormData(event.currentTarget)
+                  setTierBusy(true); setTierMessage('')
+                  try {
+                    await submitCustomerTierDetails({ userId: session.user.id, dateOfBirth: String(values.get('date_of_birth') || ''), residentialAddress: String(values.get('residential_address') || ''), identityFile: values.get('identity_document'), proofFile: values.get('proof_of_address') })
+                    setWorkspace(await loadCustomerWorkspace(session.user.id))
+                    setTierMessage('Your verification details have been submitted.')
+                  } catch (error) { setTierMessage(error.message || 'Your verification details could not be saved.') }
+                  finally { setTierBusy(false) }
+                }}>
+                  <label>Date of birth<input name="date_of_birth" type="date" max={new Date().toISOString().slice(0,10)} defaultValue={workspace.profile?.date_of_birth || ''} required /></label>
+                  <label>Residential address<textarea name="residential_address" rows="2" maxLength="500" defaultValue={workspace.profile?.residential_address || ''} placeholder="House number, street, city, state and postal code" required /></label>
+                  <div className="tier-upload-grid">
+                    <label>Identity document (PDF, JPG or PNG)<input name="identity_document" type="file" accept=".pdf,image/jpeg,image/png" required={!workspace.profile?.identity_document_path} /></label>
+                    <label>Proof of address (PDF, JPG or PNG)<input name="proof_of_address" type="file" accept=".pdf,image/jpeg,image/png" required={!workspace.profile?.proof_of_address_path} /></label>
+                  </div>
+                  <small className="stock-demo-note">Upload a government-issued ID and a recent proof of address. Maximum 10 MB each. Files are stored privately and are visible only to you and authorized administrators.</small>
+                  {tierMessage && <div className="auth-message" role="status">{tierMessage}</div>}
+                  <button className="support-submit-button" type="submit" disabled={tierBusy || workspace.profile?.tier3_status === 'pending' || workspace.profile?.tier3_status === 'verified'}>{tierBusy ? 'Submitting...' : workspace.profile?.tier3_status === 'pending' ? 'Awaiting review' : workspace.profile?.tier3_status === 'verified' ? 'Tier 3 verified' : 'Save details and submit documents'}</button>
+                </form>
+              </div>
+
             </section>
           )}
 
@@ -1450,6 +1485,20 @@ function App() {
                     <small>{customer.phone || 'No phone provided'} · Joined {new Date(customer.created_at).toLocaleDateString()}</small>
                     {staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <p>{staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email}</p>}
                     {workspace.roles.includes('password_support') && staffWorkspace.contacts?.find(contact => contact.user_id === customer.user_id)?.email && <button type="button" className="auth-text-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => sendPasswordResetLink(staffWorkspace.contacts.find(contact => contact.user_id === customer.user_id).email), 'Secure password reset email sent.')}>Send password reset link</button>}
+                    
+                    {workspace.roles.includes('admin') && customer.tier3_status === 'pending' && <div className="tier-admin-review">
+                      <strong>Tier 3 verification pending</strong>
+                      <div className="tier-document-links">
+                        {customer.identity_document_url && <a href={customer.identity_document_url} target="_blank" rel="noreferrer">View identity document</a>}
+                        {customer.proof_of_address_url && <a href={customer.proof_of_address_url} target="_blank" rel="noreferrer">View proof of address</a>}
+                      </div>
+                      <button type="button" className="support-submit-button" disabled={staffActionBusy} onClick={() => runStaffAction(() => reviewCustomerTier3(customer.user_id, true, ''), 'Tier 3 verification approved.')}>Approve Tier 3</button>
+                      <form className="staff-action-form" onSubmit={event => { event.preventDefault(); const note = String(new FormData(event.currentTarget).get('note') || ''); runStaffAction(() => reviewCustomerTier3(customer.user_id, false, note), 'Tier 3 verification declined.'); event.currentTarget.reset() }}>
+                        <label>Decline note<input name="note" maxLength="500" placeholder="Reason for declining (required)" required /></label>
+                        <button type="submit" className="auth-text-button" disabled={staffActionBusy}>Decline documents</button>
+                      </form>
+                    </div>}
+
                     {workspace.roles.includes('admin') && account && <form className="staff-action-form" onSubmit={event => {
                       event.preventDefault()
                       const values = new FormData(event.currentTarget)
