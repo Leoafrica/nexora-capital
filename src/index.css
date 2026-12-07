@@ -2566,3 +2566,38 @@ button {
   .currency-rate-card p { font-size: 11px; line-height: 1.4; }
   .currency-rate-card small { padding-top: 8px; font-size: 8px; }
 }
+
+
+/* Exchange rate is displayed inside each matching country equity card */
+.equity-currency-rate {
+  margin: 12px 0;
+  padding: 11px 12px;
+  border: 1px solid #eee7d8;
+  border-radius: 9px;
+  background: #fbf9f4;
+}
+.equity-currency-rate strong {
+  display: block;
+  color: #17243a;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.equity-currency-rate small {
+  display: block;
+  margin-top: 5px;
+  padding-top: 0;
+  border-top: 0;
+  color: #8a7652;
+  font-size: 9px;
+  font-weight: 600;
+}
+.currency-rate-card > small {
+  border-top: 1px solid #eeeae2;
+  padding-top: 9px;
+}
+@media (max-width: 600px) {
+  .equity-currency-rate { margin: 9px 0; padding: 9px; }
+  .equity-currency-rate strong { font-size: 11px; }
+  .equity-currency-rate small { font-size: 8px; }
+}
