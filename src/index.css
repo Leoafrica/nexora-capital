@@ -2175,3 +2175,31 @@ button {
 .me-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .me-avatar-upload:focus-within{outline:3px solid #b9914e;outline-offset:3px}
 .account-avatar{overflow:hidden}
+
+
+/* Make the customer identity area a clear, keyboard-accessible profile shortcut. */
+.dash-profile-button {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  transition: background .18s ease, border-color .18s ease;
+}
+.dash-profile-button:hover,
+.dash-profile-button:focus-visible {
+  background: rgba(197, 164, 109, .09);
+  outline: none;
+  border-radius: 10px;
+}
+.dash-profile-button:focus-visible {
+  box-shadow: 0 0 0 2px #c5a46d;
+}
+.dash-profile-chevron {
+  margin-left: auto;
+  color: #c5a46d;
+  font-size: 22px;
+}
