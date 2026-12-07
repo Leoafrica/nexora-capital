@@ -24,6 +24,53 @@ const detectSignupCountry = () => {
   return timezoneCountry[timezone] || ''
 }
 
+function handleShareReceipt(event) {
+  const receipt = event.currentTarget.closest('.receipt-wrap')?.querySelector('.receipt-paper')
+  if (!receipt) return
+  const text = receipt.innerText.trim()
+  const shareData = { title: 'Nexora account receipt', text }
+  if (navigator.share) {
+    navigator.share(shareData).catch(error => {
+      if (error.name !== 'AbortError') console.error('Receipt sharing failed:', error)
+    })
+  } else if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => window.alert('Receipt details copied. You can now paste and share them.')).catch(() => window.alert('Sharing is not available in this browser.'))
+  } else {
+    window.alert('Sharing is not available in this browser.')
+  }
+}
+
+function handleDownloadReceipt(event) {
+  const receipt = event.currentTarget.closest('.receipt-wrap')?.querySelector('.receipt-paper')
+  if (!receipt) return
+  const printWindow = window.open('', '_blank')
+  if (!printWindow) {
+    window.alert('Allow pop-ups for this site to save your receipt as a PDF.')
+    return
+  }
+  printWindow.document.open()
+  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexora Receipt</title><style>
+    *{box-sizing:border-box}body{margin:0;padding:28px;background:#f4f6f9;font-family:Arial,sans-serif;color:#25344b}
+    .receipt-paper{max-width:490px;margin:0 auto;padding:24px;background:#fff;border:1px solid #e4e8ee}
+    .receipt-company{display:flex;align-items:center;justify-content:center;gap:10px;padding-bottom:18px}
+    .receipt-logo{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f5eddd;border:1px solid #e6d6b5;color:#967233;font-weight:850;font-size:20px}
+    .receipt-company>div{display:flex;flex-direction:column;gap:3px}.receipt-company>div strong{font-size:15px;letter-spacing:2px}.receipt-company>div small{font-size:9px;letter-spacing:1.4px;color:#8c754a}
+    .receipt-heading{text-align:center;display:flex;flex-direction:column;gap:5px;padding:13px 0;border-top:1px dashed #d9dee6;border-bottom:1px dashed #d9dee6}
+    .receipt-heading strong{font-size:12px;letter-spacing:1px}.receipt-heading small,.receipt-amount>small{font-size:9px;letter-spacing:1px;color:#8b95a4}
+    .receipt-amount{display:flex;flex-direction:column;align-items:center;gap:6px;padding:19px 0}.receipt-amount>strong{font-size:29px}
+    .receipt-status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:9px;font-weight:800}.receipt-status.pending{background:#fbf3e3;color:#98712f}.receipt-status.complete{background:#e9f6ef;color:#287b56}
+    .receipt-rule{border-top:1px dashed #d5dbe4;margin:8px 0 12px}.receipt-line{display:flex;justify-content:space-between;gap:14px;padding:7px 0}
+    .receipt-line>span{font-size:11px;color:#8993a1;flex:0 0 38%}.receipt-line>strong{font-size:11px;text-align:right;overflow-wrap:anywhere}
+    .receipt-pending-text{color:#9a742f}.receipt-complete-text{color:#287b56}
+    .receipt-note{padding:9px 0 4px}.receipt-note>strong{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#6e7b8e}.receipt-note p{font-size:11px;line-height:1.6;color:#566477;margin:5px 0 0}
+    .receipt-footer{margin-top:16px;padding-top:12px;border-top:1px dashed #d5dbe4;text-align:center;font-size:8px;letter-spacing:1.2px;color:#a0a8b3;font-weight:750}
+    @page{size:auto;margin:12mm}@media print{body{padding:0;background:#fff}.receipt-paper{border:0;box-shadow:none;max-width:none}}
+  </style></head><body>${receipt.outerHTML}</body></html>`)
+  printWindow.document.close()
+  printWindow.focus()
+  printWindow.setTimeout(() => printWindow.print(), 350)
+}
+
 function App() {
   const [page, setPage] = useState('home')
   const [session, setSession] = useState(null)
@@ -976,6 +1023,11 @@ function App() {
                         <div className="receipt-note"><strong>Account balance notice</strong><p>This is a pending promotional offer only. It is not a completed payment, cash balance or credited reward.</p></div>
                         <div className="receipt-footer">KEEP THIS RECORD FOR YOUR REFERENCE</div>
                       </div>
+                      <div className="receipt-actions">
+                        <button type="button" className="receipt-action-button" onClick={handleShareReceipt}>↗ Share receipt</button>
+                        <button type="button" className="receipt-action-button receipt-download-button" onClick={handleDownloadReceipt}>↓ Download PDF</button>
+                      </div>
+                      <p className="receipt-action-hint">Download opens your device's print menu. Choose “Save as PDF”.</p>
                     </div>
                   </details>
                 )}
