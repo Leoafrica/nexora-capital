@@ -2416,3 +2416,38 @@ button {
   .global-market-grid { grid-template-columns:1fr; }
   .market-page-mark { display:none; }
 }
+
+
+/* Market page — refined institutional layout */
+.market-page { max-width: 1180px; margin-inline: auto; }
+.market-page-header { min-height: 154px; padding: 30px 32px; border-radius: 17px; box-shadow: 0 12px 30px rgba(18,35,57,.09); }
+.market-page-header p { max-width: 490px; }
+.market-data-disclaimer { border-radius: 10px; background: #f8f7f3; }
+.market-overview { margin-top: 27px; }
+.global-market-card { border: 1px solid #e9e7e1; background: linear-gradient(160deg,#fff 0%,#fbfaf7 100%); }
+.stock-category-section { padding: 24px; box-shadow: 0 5px 20px rgba(24,39,59,.035); }
+.stock-category-section > h3 { margin: 7px 0 6px; letter-spacing: -.35px; }
+.stock-category-section > p { color: #718096; font-size: 12px; }
+.stock-category-card { border: 1px solid #e8ebef; transition: .18s ease; }
+.stock-category-card:hover { border-color: #c9b17f; transform: translateY(-1px); }
+.stock-category-card.selected { border-color: #c5a66b; box-shadow: inset 0 0 0 1px rgba(197,166,107,.18); }
+.stock-listings-heading { align-items: center; }
+.stock-list-card { border: 1px solid #e9edf1; background: #fff; }
+.instrument-card { padding: 17px 18px; }
+.instrument-quote span { font-size: 16px; font-variant-numeric: tabular-nums; letter-spacing: -.25px; }
+.instrument-quote small { line-height: 1.45; }
+.market-change-positive { color: #21835d !important; }
+.market-change-negative { color: #b44e4e !important; }
+.market-request-details { grid-column: 1 / -1; border-top: 1px solid #edf0f3; padding-top: 11px; }
+.market-request-details > summary { width: fit-content; color: #92713b; font-size: 11px; font-weight: 750; cursor: pointer; list-style: none; }
+.market-request-details > summary::-webkit-details-marker { display:none; }
+.market-request-details > summary:after { content: "＋"; margin-left: 8px; color: #b18b4d; }
+.market-request-details[open] > summary:after { content: "−"; }
+.market-request-form { margin-top: 12px; }
+.watchlist-action { font-size: 11px; }
+@media(max-width:600px) {
+ .market-page-header { padding: 22px 19px; border-radius: 13px; }
+ .stock-category-section { padding: 17px 14px; border-radius: 12px; }
+ .instrument-card { padding: 14px 12px; }
+ .instrument-quote span { font-size: 14px; }
+}
