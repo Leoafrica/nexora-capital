@@ -905,7 +905,7 @@ function App() {
                 <section className="stock-category-section">
                   <span className="category-eyebrow">NEXORA MARKET CATALOGUE</span>
                   <h3>Connected market instruments</h3>
-                  <p>Instruments configured in the Nexora database. Live prices appear only when a verified market-data source is connected.</p>
+                  <p>Verified stock quotes are shown when the market-data feed is configured. Quote timestamps and provider status are displayed below each instrument.</p>
                   <div className="stock-list">
                     {(workspace.instruments || []).map(instrument => {
                       const quoteRecord = instrument.market_quotes
@@ -913,7 +913,7 @@ function App() {
                       const saved = workspace.watchlist.some(item => item.instrument_id === instrument.id)
                       return <article className="stock-list-card instrument-card" key={instrument.id}>
                         <div className="stock-company-info"><strong>{instrument.symbol}</strong><div><h4>{instrument.name}</h4><span>{instrument.exchange || instrument.asset_type}</span></div></div>
-                        <div className="stock-currency instrument-quote"><span>{quote?.price != null ? formatMoney(quote.price,instrument.currency) : '—'}</span><small>{quote?.as_of ? `Updated ${new Date(quote.as_of).toLocaleString()}` : 'Quote unavailable'}</small></div>
+                        <div className="stock-currency instrument-quote"><span>{quote?.price != null ? formatMoney(quote.price,instrument.currency) : '—'}</span><small>{quote?.as_of ? `Updated ${new Date(quote.as_of).toLocaleString()} · ${quote.source || 'Market data'}${quote.is_delayed ? ' · Delayed' : ''}` : 'Quote unavailable'}</small>{quote?.change_percent != null && <small className={Number(quote.change_percent) >= 0 ? 'market-change-positive' : 'market-change-negative'}>{Number(quote.change_percent) > 0 ? '+' : ''}{Number(quote.change_percent).toFixed(2)}% today</small>}</div>
                         <button className="watchlist-action" type="button" onClick={async () => {
                           try {
                             if (saved) {
