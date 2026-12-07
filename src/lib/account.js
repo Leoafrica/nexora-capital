@@ -30,7 +30,7 @@ export async function loadCustomerWorkspace(userId) {
     supabase.from('announcements').select('*').eq('is_published', true).order('published_at', { ascending: false }).limit(20),
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('investment_products').select('*').eq('is_published', true).order('created_at', { ascending: false }),
-    supabase.from('investment_orders').select('*, investment_products(name)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
+    supabase.from('investment_orders').select('*, investment_products(name), market_instruments(name,symbol)').eq('user_id', userId).order('created_at', { ascending: false }).limit(50),
     supabase.rpc('get_total_balance'),
     supabase.rpc('get_available_balance'),
     supabase.from('market_instruments').select('*, market_quotes(price,change_percent,as_of,source,is_delayed)').eq('is_active', true).order('symbol'),
@@ -114,7 +114,7 @@ export async function loadStaffWorkspace(roles = []) {
       ? supabase.from('investment_products').select('*').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     canSeeFinance
-      ? supabase.from('investment_orders').select('id,user_id,product_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name)').order('created_at', { ascending: false }).limit(100)
+      ? supabase.from('investment_orders').select('id,user_id,product_id,instrument_id,order_type,amount,currency,status,customer_note,created_at,investment_products(name),market_instruments(name,symbol,exchange,asset_type)').order('created_at', { ascending: false }).limit(100)
       : Promise.resolve({ data: [], error: null }),
     canSeeSupport ? supabase.rpc('staff_list_customer_contacts') : Promise.resolve({ data: [], error: null }),
     canManageProducts ? supabase.from('market_instruments').select('*').order('symbol').limit(200) : Promise.resolve({ data: [], error: null }),
@@ -177,11 +177,12 @@ export async function publishAnnouncement(title, body) {
 }
 
 
-export async function submitInvestmentOrder({ userId, productId, amount, currency, note }) {
+export async function submitInvestmentOrder({ userId, productId = null, instrumentId = null, amount, currency, note, orderType }) {
   const { error } = await supabase.from('investment_orders').insert({
     user_id: userId,
     product_id: productId,
-    order_type: 'subscribe',
+    instrument_id: instrumentId,
+    order_type: orderType || (instrumentId ? 'buy' : 'subscribe'),
     amount,
     currency,
     customer_note: note || null,
