@@ -659,10 +659,10 @@ function App() {
                   <div className="product-card-top"><span>{product.category}</span><span className="market-status">{(product.risk_level || 'RISK NOT SET').replaceAll('_',' ').toUpperCase()}</span></div>
                   <h3>{product.name}</h3>
                   <p>{product.description || 'Product information will be updated by Nexora.'}</p>
-                  <div className="product-meta"><span>Minimum</span><strong>{formatMoney(product.minimum_amount, product.currency)}</strong></div>
+                  <div className="product-meta"><span>Minimum</span><strong>{Number(product.minimum_amount) > 0 ? formatMoney(product.minimum_amount, product.currency) : 'To be confirmed'}</strong></div>
                   <div className="product-meta"><span>Currency</span><strong>{product.currency}</strong></div>
                   {product.term_label && <div className="product-meta"><span>Term</span><strong>{product.term_label}</strong></div>}
-                  <form className="staff-action-form" onSubmit={async event => {
+                  {Number(product.minimum_amount) > 0 ? <form className="staff-action-form" onSubmit={async event => {
                     event.preventDefault()
                     const form = event.currentTarget
                     const values = new FormData(form)
@@ -683,7 +683,7 @@ function App() {
                     <label>Amount ({product.currency})<input name="amount" type="number" min={product.minimum_amount} step="0.01" required placeholder={String(product.minimum_amount)} /></label>
                     <label>Note (optional)<input name="note" maxLength="500" placeholder="Add a note for the team" /></label>
                     <button className="support-submit-button" type="submit" disabled={orderBusy || workspace.account?.account_status !== 'active'}>{orderBusy ? 'Submitting...' : workspace.account?.account_status === 'active' ? 'Request investment' : 'Account activation required'}</button>
-                  </form>
+                  </form> : <p className="stock-demo-note">Investment details and minimum amount are being configured. Requests are not yet available.</p>}
                 </article>)}
                 {!workspace.products.length && <div className="empty-activity">Investment products are being prepared. Published opportunities will appear here when available.</div>}
               </div>
